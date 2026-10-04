@@ -13,19 +13,66 @@
   .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0006;}
   .b1{background:#e8433f} .b2{background:#2fa8e0} .b3{background:#3fbf6a} .b4{background:#8a63d2}
   .key{display:block;font-size:12px;font-weight:normal;opacity:.85}
-  #menu{position:absolute;inset:0;background:rgba(8,12,28,.94);display:flex;flex-direction:column;
-        align-items:center;justify-content:center;gap:18px;border-radius:16px;text-align:center;overflow:auto;}
-  #menu h1{font-size:54px;margin:0;color:#ffd84d;text-shadow:0 5px 0 #b4700d,0 0 40px #ffd84d66;}
-  #menu p{font-size:17px;margin:0;max-width:1000px;line-height:1.5;color:#cfe0ff;}
-  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
-  .lab{font-size:20px;font-weight:bold;width:150px;text-align:right;color:#ffd84d}
-  .dbtn{font-size:19px;padding:10px 20px;border-radius:14px;border:4px solid #ffffff33;background:#26314f;
-        color:#fff;cursor:pointer;font-weight:bold;}
-  .dbtn.on{background:#ffd84d;color:#3a2600;border-color:#fff;}
-  .big{font-size:44px;padding:20px 62px;background:linear-gradient(#3fdc6a,#1e9d45);border:none;
-        border-radius:24px;color:#06280f;font-weight:900;cursor:pointer;box-shadow:0 9px 0 #0f6b2c;letter-spacing:2px;}
-  .big:active{transform:translateY(6px);box-shadow:0 3px 0 #0f6b2c;}
-  .big2{background:linear-gradient(#ffd84d,#e0a615);box-shadow:0 9px 0 #96690a;color:#3a2600;font-size:32px;padding:16px 44px;}
+  /* ---------- úvodní obrazovka ---------- */
+  #menu{position:absolute;inset:0;display:flex;border-radius:16px;overflow:auto;text-align:center;
+        background:
+          radial-gradient(ellipse 70% 45% at 50% 108%,#23a35f 0%,#1b7a49 38%,transparent 70%),
+          radial-gradient(circle at 12% 8%,#4a5fd0aa 0%,transparent 38%),
+          radial-gradient(circle at 90% 14%,#e0549daa 0%,transparent 34%),
+          linear-gradient(165deg,#0b1130,#16225a 52%,#0a1a2a);}
+  /* čáry hřiště na pozadí */
+  #menu::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+        background:
+          radial-gradient(circle at 50% 100%,transparent 0 150px,#fff 151px 155px,transparent 156px),
+          none;}
+  .mic{position:absolute;width:26px;height:26px;border-radius:50%;pointer-events:none;opacity:.5;
+       background:radial-gradient(circle at 35% 30%,#fff,#bfc8dc);box-shadow:0 8px 14px #0006;
+       animation:plav 7s ease-in-out infinite;}
+  @keyframes plav{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(30px,-26px) rotate(180deg)}}
+  #menuObal{position:relative;margin:auto;width:min(1120px,96%);padding:12px 0 14px;display:flex;
+            flex-direction:column;gap:9px;align-items:center;}
+  #menu h1{font-size:50px;line-height:1.05;margin:0;font-weight:900;letter-spacing:2px;
+           background:linear-gradient(180deg,#fff6c2 0%,#ffd84d 45%,#f29a1c 100%);
+           -webkit-background-clip:text;background-clip:text;color:transparent;
+           filter:drop-shadow(0 4px 0 #8a4a05) drop-shadow(0 0 26px #ffd84d77);}
+  .podtitul{font-size:16px;color:#cfe0ff;margin:0;letter-spacing:.5px}
+  #stats{font-size:20px;color:#ffd84d;font-weight:bold;margin:0;min-height:0}
+  #serieInfo{font-size:15px;color:#ffd84d;margin:0;min-height:0}
+  #nahled{width:min(1000px,100%);height:auto;aspect-ratio:1000/190;border-radius:22px;
+          background:linear-gradient(180deg,#ffffff14,#ffffff05);border:2px solid #ffffff2a;
+          box-shadow:inset 0 0 40px #0006,0 12px 30px #0007;}
+  .karty{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+  .karta{background:#0b1230b8;border:2px solid #ffffff22;border-radius:18px;padding:7px 12px 9px;
+         box-shadow:0 8px 20px #0006;backdrop-filter:blur(2px)}
+  .karta h3{margin:0 0 5px;font-size:13px;letter-spacing:1px;color:#ffd84d;text-transform:uppercase}
+  .dlazdice{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .dlazdice .dbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;
+         font-size:13px;border-radius:14px;border-width:3px;transition:transform .12s}
+  .dlazdice .dbtn:hover{transform:translateY(-3px) scale(1.04)}
+  .dlazdice .em{font-size:24px;line-height:1}
+  .nastaveni{display:flex;gap:14px;width:100%;flex-wrap:wrap;justify-content:center}
+  .nastaveni .karta{flex:1 1 300px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+  .dbtn{font-size:15px;padding:7px 12px;border-radius:14px;border:3px solid #ffffff33;background:#26314f;
+        color:#fff;cursor:pointer;font-weight:bold;transition:background .15s,transform .12s}
+  .dbtn:hover{background:#34426b}
+  .dbtn.on{background:linear-gradient(#ffe27a,#ffd84d);color:#3a2600;border-color:#fff;box-shadow:0 0 16px #ffd84d88}
+  .dbtn:disabled{cursor:not-allowed}
+  .hrat{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .big{font-size:40px;padding:12px 64px;background:linear-gradient(#52e87d,#1e9d45);border:none;
+        border-radius:26px;color:#06280f;font-weight:900;cursor:pointer;box-shadow:0 7px 0 #0f6b2c,0 0 34px #3fdc6a77;
+        letter-spacing:3px;animation:tep 1.8s ease-in-out infinite}
+  @keyframes tep{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  .big:hover{filter:brightness(1.1)}
+  .big:active{transform:translateY(6px);box-shadow:0 3px 0 #0f6b2c;animation:none}
+  .big2{background:linear-gradient(#ffd84d,#e0a615);box-shadow:0 7px 0 #96690a;color:#3a2600;font-size:26px;padding:12px 34px;animation:none}
+  #poleKod{width:76px;text-align:center;text-transform:uppercase;font-size:19px;padding:9px;
+           border-radius:12px;border:3px solid #ffffff33;background:#26314f;color:#fff;font-weight:bold;letter-spacing:3px}
+  #mpStav{font-size:13px;color:#8ef0a0;margin:4px 0 0;min-height:16px}
+  details.navod{width:100%;background:#0b123088;border:2px solid #ffffff1c;border-radius:16px;padding:8px 16px;text-align:left}
+  details.navod summary{cursor:pointer;font-weight:bold;color:#ffd84d;font-size:16px;text-align:center}
+  details.navod p{font-size:15px;line-height:1.55;color:#cfe0ff;margin:8px 0 2px}
+  @media (max-width:760px){.karty{grid-template-columns:1fr}#menu h1{font-size:38px}.big{font-size:32px;padding:14px 40px}}
 </style>
 </head>
 <body>
@@ -40,48 +87,60 @@
     <button class="btn" id="bMute" style="background:#5a6472">🔊 ZVUK<span class="key">M</span></button>
   </div>
   <div id="menu">
-    <h1>🏑 FLORBAL ŇUŇÍSKŮ 🏑</h1>
-    <p id="stats" style="font-size:21px;color:#ffd84d;font-weight:bold"></p>
-    <p>Hřiště je <b>mnohem větší než obrazovka</b> – kamera jede za tebou, vpravo nahoře máš mapku celého hřiště.<br>
-       Hraje se <b>5+1 na 5+1</b>. Hráče si přepínáš tlačítkem <b>PŘEPNOUT HRÁČE (Z)</b> – vezme toho nejblíž míčku. Když zůstaneš v obraně daleko od míčku, hra tě přepne sama. Klávesa <b>V</b> zároveň seber volný míček, když je blízko.
-       Sám od sebe se hráč změní jen tehdy, když tvůj tým získá míček (má nad sebou žlutou šipku <b>TY</b>).<br>
-       Pohyb: <b>šipky</b> nebo <b>W A S D</b> (nebo drž myš). Píská <b>rozhodčí Pandík</b> 🐼 –
-       když někdo ošklivě vypíchne míček, odpíská <b>faul a nájezd</b>. Když nájezd kope soupeř, chytáš za brankáře!
-       Na okraji hřiště fandí <b>trenéři</b> obou týmů – při gólu skáčou nejvíc! 📣<br>
-       Kapitán týmu má na dresu <b>číslo 7</b> a žlutý odznak <b>C</b>.<br>
-       <b>Hraní s kamarádem:</b> jeden založí hru a řekne kamarádovi tříznakový kód, druhý ho opíše a klikne na Připojit se.
-       Ty pak hraješ za tým vlevo, kamarád ovládá jednoho hráče v soupeřově týmu <b>jen šipkami/WASD a klávesami</b> (tlačítka myší mu zatím nefungují).</p>
-    <div class="row"><span class="lab">Hraješ za:</span><div class="row" id="selA"></div></div>
-    <div class="row"><span class="lab">Soupeř:</span><div class="row" id="selB"></div></div>
-    <div class="row"><span class="lab">Síla bota:</span>
-      <div class="row" id="diff">
-        <button class="dbtn" data-d="0">🐣 Lehký</button>
-        <button class="dbtn on" data-d="1">😺 Střední</button>
-        <button class="dbtn" data-d="2">🐺 Těžký</button>
+    <i class="mic" style="left:7%;top:62%"></i><i class="mic" style="left:90%;top:70%;animation-delay:-2s;width:20px;height:20px"></i>
+    <i class="mic" style="left:80%;top:30%;animation-delay:-4s;width:16px;height:16px"></i><i class="mic" style="left:16%;top:22%;animation-delay:-5s;width:18px;height:18px"></i>
+    <div id="menuObal">
+      <h1>🏑 FLORBAL ŇUŇÍSKŮ 🏑</h1>
+      <p class="podtitul">Hraj florbal za své oblíbené plyšáky – sám proti botům, nebo s kamarádem!</p>
+      <p id="stats"></p>
+      <canvas id="nahled" width="1000" height="190"></canvas>
+
+      <div class="karty">
+        <div class="karta"><h3>🏑 Hraješ za</h3><div class="dlazdice" id="selA"></div></div>
+        <div class="karta"><h3>🆚 Soupeř</h3><div class="dlazdice" id="selB"></div></div>
       </div>
-    </div>
-    <div class="row"><span class="lab">Vzor dresu:</span>
-      <div class="row" id="jstyle">
-        <button class="dbtn" data-j="normal">👕 Normální</button>
-        <button class="dbtn" data-j="pruhy">〰️ Pruhovaný</button>
-        <button class="dbtn" data-j="duha">🌈 Duhový</button>
-        <button class="dbtn" data-j="zlaty" id="bZlatyDres">🏆 Zlatý</button>
+
+      <div class="nastaveni">
+        <div class="karta"><h3>🤖 Síla bota</h3>
+          <div class="row" id="diff">
+            <button class="dbtn" data-d="0">🐣 Lehký</button>
+            <button class="dbtn on" data-d="1">😺 Střední</button>
+            <button class="dbtn" data-d="2">🐺 Těžký</button>
+          </div>
+        </div>
+        <div class="karta"><h3>👕 Vzor dresu</h3>
+          <div class="row" id="jstyle">
+            <button class="dbtn" data-j="normal">👕 Normální</button>
+            <button class="dbtn" data-j="pruhy">〰️ Pruhovaný</button>
+            <button class="dbtn" data-j="duha">🌈 Duhový</button>
+            <button class="dbtn" data-j="zlaty" id="bZlatyDres">🏆 Zlatý</button>
+          </div>
+          <p id="serieInfo"></p>
+        </div>
+        <div class="karta"><h3>👥 S kamarádem přes internet</h3>
+          <div class="row">
+            <button class="dbtn" id="btnZaloz">👥 Založit</button>
+            <input id="poleKod" maxlength="3" placeholder="KÓD">
+            <button class="dbtn" id="btnPripoj">🔗 Připojit se</button>
+          </div>
+          <p id="mpStav"></p>
+        </div>
       </div>
+
+      <div class="hrat">
+        <button class="big" id="play">▶ HRÁT ZÁPAS</button>
+        <button class="big big2" id="playPen">🎯 NÁJEZDY</button>
+      </div>
+
+      <details class="navod"><summary>❓ Jak se hraje (klikni)</summary>
+        <p>🏃 <b>Pohyb:</b> šipky nebo <b>W A S D</b> (nebo drž myš). <b>SHIFT</b> = sprint.<br>
+           💥 <b>Střela:</b> drž <b>mezerník</b> a nabíjej sílu, pusť = vystřelíš. <b>N</b> = nahrát, <b>V</b> = vypíchnout míček / sebrat volný, <b>B</b> = stop.<br>
+           🔄 <b>Z</b> = přepnout na hráče nejblíž míčku. Ty máš nad hlavou žlutou šipku <b>TY</b>. <b>P</b> nebo <b>ESC</b> = pauza, <b>M</b> = ztlumit zvuk.<br>
+           🗺️ Hřiště je mnohem větší než obrazovka – kamera jede za tebou, vpravo nahoře je mapka. Hraje se <b>5+1 na 5+1</b>.<br>
+           🐼 <b>Rozhodčí Pandík</b> píská faul a nájezdy, 📣 <b>trenéři</b> fandí a při gólu skáčou nejvíc. <b>Kapitán</b> má číslo 7 a žlutý odznak <b>C</b>.<br>
+           👥 <b>S kamarádem:</b> jeden založí hru a řekne kód, druhý ho opíše. Ty hraješ za levý tým, kamarád ovládá jednoho hráče soupeře <b>jen klávesnicí</b>.</p>
+      </details>
     </div>
-    <p id="serieInfo" style="font-size:15px;color:#ffd84d;margin:0"></p>
-    <div class="row">
-      <button class="big" id="play">HRÁT ZÁPAS</button>
-      <button class="big big2" id="playPen">🎯 NÁJEZDY</button>
-    </div>
-    <div class="row" style="border-top:2px solid #ffffff22;padding-top:14px;margin-top:4px">
-      <span class="lab">S kamarádem:</span>
-      <button class="dbtn" id="btnZaloz">👥 Založit hru</button>
-      <input id="poleKod" maxlength="3" placeholder="KÓD"
-        style="width:70px;text-align:center;text-transform:uppercase;font-size:19px;padding:9px;
-        border-radius:12px;border:4px solid #ffffff33;background:#26314f;color:#fff">
-      <button class="dbtn" id="btnPripoj">🔗 Připojit se</button>
-    </div>
-    <p id="mpStav" style="font-size:15px;color:#8ef0a0;margin:0;min-height:18px"></p>
   </div>
 </div>
 <script src="multiplayer/sit.js"></script>
@@ -1222,6 +1281,40 @@ document.getElementById('btnPripoj').onclick=async()=>{
   catch(e){stavEl.textContent='Nepovedlo se: '+e.message;}
 };
 
+/* ---------- živý náhled obou týmů v úvodní obrazovce ----------
+   Kreslí se stejnou funkcí drawPlush jako ve hře (jen na malé plátno
+   přes přepnuté `ctx`, stejný trik jako u pripravHriste), takže se na
+   něm rovnou vidí vybrané týmy i vzor dresu. Běží jen dokud je menu vidět. */
+const menuEl=document.getElementById('menu');
+const nahledG=document.getElementById('nahled').getContext('2d');
+let nahledKlic='',nahledHraci=[];
+function sestavNahled(){
+  const A=TEAMS[keyA],B=TEAMS[keyB];
+  const mk=(Tm,team,x,y,i,num)=>{const p=P(Tm.names[i],Tm.type,Tm.furs[i],Tm.jersey,team,x,y,false);p.num=num;return p;};
+  nahledHraci=[mk(A,'A',62,40,1,7),mk(A,'A',128,32,2,4),mk(A,'A',194,42,3,9),
+               mk(B,'B',392,40,1,7),mk(B,'B',326,32,2,4),mk(B,'B',260,42,3,9)];
+  nahledKlic=keyA+'|'+keyB;
+}
+function kresliNahled(){
+  if(nahledKlic!==keyA+'|'+keyB)sestavNahled();
+  const puvodni=ctx;ctx=nahledG;
+  try{
+    const g=nahledG;
+    g.clearRect(0,0,1000,190);
+    const podlaha=g.createLinearGradient(0,120,0,190);
+    podlaha.addColorStop(0,'#2fa86a00');podlaha.addColorStop(1,'#2fa86a99');
+    g.fillStyle=podlaha;g.fillRect(0,120,1000,70);
+    g.strokeStyle='#ffffff55';g.lineWidth=3;
+    g.beginPath();g.moveTo(500,140);g.lineTo(500,190);g.stroke();
+    g.save();g.scale(2.2,2.2);
+    for(const p of nahledHraci){p.anim+=0.07;drawPlush(p);}
+    g.restore();
+    g.textAlign='center';g.font='900 58px Verdana';g.lineWidth=7;
+    g.strokeStyle='#0a1030';g.strokeText('VS',500,100);
+    g.fillStyle='#ffd84d';g.fillText('VS',500,100);
+  }finally{ctx=puvodni;}
+}
+
 function loop(ted){
   if(ted===undefined)ted=performance.now();
   if(!casPosledne)casPosledne=ted;
@@ -1231,6 +1324,7 @@ function loop(ted){
   let kroku=0;
   while(zbytekCasu>=KROK&&kroku<5){jedenKrok();zbytekCasu-=KROK;kroku++;}
   posliKlavesy();rozesliStav(dt);
+  if(menuEl.style.display!=='none')kresliNahled();
 
   ctx.clearRect(0,0,VW,VH);
   const sx=shake>0.5?(Math.random()-.5)*shake:0,sy=shake>0.5?(Math.random()-.5)*shake:0;
@@ -1252,7 +1346,7 @@ document.querySelectorAll('#diff .dbtn').forEach(b=>b.onclick=()=>{
   b.classList.add('on');diff=+b.dataset.d;});
 function obnovZlatyDres(){
   if(zlataOdemcena){bZlatyDres.disabled=false;bZlatyDres.textContent='🏆 Zlatý';bZlatyDres.style.opacity=1;}
-  else{bZlatyDres.disabled=true;bZlatyDres.textContent='🔒 Zlatý (3 výhry v řadě)';bZlatyDres.style.opacity=.55;
+  else{bZlatyDres.disabled=true;bZlatyDres.textContent='🔒 Zlatý (3 výhry)';bZlatyDres.style.opacity=.55;
     if(jerseyStyle==='zlaty'){jerseyStyle='normal';try{localStorage.setItem('florbalDres','normal');}catch(e){}}}
   document.getElementById('serieInfo').textContent = zlataOdemcena
     ? '🏆 Zlatý dres odemčen! Aktuální série výher: '+serie
@@ -1273,7 +1367,7 @@ function buildSel(id){
   Object.keys(TEAMS).forEach(k=>{
     const t=TEAMS[k],b=document.createElement('button');
     b.className='dbtn'+((id==='selA'?keyA:keyB)===k?' on':'');
-    b.textContent=t.emoji+' '+t.label;b.style.borderColor=t.jersey;
+    b.innerHTML='<span class="em">'+t.emoji+'</span><span>'+t.label+'</span>';b.style.borderColor=t.jersey;
     b.onclick=()=>{
       if(id==='selA'){keyA=k;if(keyB===k)keyB=Object.keys(TEAMS).find(x=>x!==k);}
       else{keyB=k;if(keyA===k)keyA=Object.keys(TEAMS).find(x=>x!==k);}
