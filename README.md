@@ -34,6 +34,7 @@ Vše je v `index.html`, žádné děleni na díly (na rozdíl od Země Ňuňísk
 - **Brankáři jsou záměrně mnohem rychlejší a reaktivnější** než hráči v poli (`sp:9.5` vs. běžných `3.7–4.8`, zrychlení `acc=2.2` vs. `0.55`) a předvídají dráhu letícího míčku (`aiTarget()`, blok `if(!ball.owner&&ball.vx*dir>0.5)`). Bez toho byly góly prakticky nechytatelné — bylo to hlášeno jako problém a takhle je to teď vyladěné. Neredukovat bez otestování, jestli se pořád dá chytat.
 - **Kreslení**: `drawPlush()` kreslí jednu postavičku (uši podle `type`: cica/pejsek/zajic/medvidek/panda-rozhodčí), `drawField()` hřiště a tribuny, `drawHud()` skóre/čas/ovládání, `drawExtras()` pauza/ukazatel síly střely/energie/šipka k míčku, `drawEffects()` konfety a ohon míčku.
 - **Zvuky** jsou generované přes WebAudio (`beep()`/`SFX`), žádné zvukové soubory, tlačítko/klávesa M ztlumí (`ticho`, `localStorage.florbalTicho`).
+- **Komentátor** (`hlas(skupina,priorita)`, texty v `HLASKY`): dramatické hlášky namluvené neuronovým hlasem (Pocket TTS CZ), MP3 v `komentator.js` (musí ležet vedle hry; bez něj hra jen mlčí). **Florbalky** kreslí `hokejkaObr()`.
 - **`localStorage`**: `florbalRekord` (nejlepší skóre), `florbalDres` (vybraný vzor dresu — normální/pruhovaný/duhový/zlatý), `florbalSerie` + `florbalZlata` (série výher po sobě, 3 odemknou zlatý třpytivý dres).
 - **Kapitán (`assignNums`/`num===7`)**: žlutý odznak „C" a jméno „(C) Jméno" v `drawPlush()`, vysvětlivka v menu.
 - **Trenéři (`coachA`/`coachB`, `drawCoach()`)** a **oslava po výhře (`celebrateTeam`)** — kosmetika, žádný vliv na hru.
