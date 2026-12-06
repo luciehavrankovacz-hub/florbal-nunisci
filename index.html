@@ -1495,8 +1495,10 @@ function sestavNahled(){
   const A=TEAMS[keyA],B=TEAMS[keyB];
   const mk=(Tm,team,x,y,i,num)=>{const p=P(Tm.names[i],Tm.type,Tm.furs[i],Tm.jersey,team,x,y,false);p.num=num;
     p.dx=team==='A'?0.74:-0.74;p.dy=0.67;return p;};
-  nahledHraci=[mk(A,'A',62,40,1,7),mk(A,'A',128,32,2,4),mk(A,'A',194,42,3,9),
-               mk(B,'B',392,40,1,7),mk(B,'B',326,32,2,4),mk(B,'B',260,42,3,9)];
+  const ci=T=>{const c=T.names.indexOf(T.captain);const o=[1,2,3,4,5].filter(i=>i!==c);return [c<0?1:c,o[0],o[1]];};
+  const ca=ci(A),cb=ci(B);
+  nahledHraci=[mk(A,'A',62,40,ca[0],7),mk(A,'A',128,32,ca[1],4),mk(A,'A',194,42,ca[2],9),
+               mk(B,'B',392,40,cb[0],7),mk(B,'B',326,32,cb[1],4),mk(B,'B',260,42,cb[2],9)];
   nahledKlic=keyA+'|'+keyB;
 }
 function kresliNahled(){
