@@ -106,7 +106,9 @@
             <button class="dbtn" data-d="0">🐣 Lehký</button>
             <button class="dbtn on" data-d="1">😺 Střední</button>
             <button class="dbtn" data-d="2">🐺 Těžký</button>
+            <button class="dbtn" data-d="3">😈 Legenda</button>
           </div>
+          <p id="vyhryInfo" style="margin:6px 0 0;font-size:13px;color:#ffd84d"></p>
         </div>
         <div class="karta"><h3>👕 Vzor dresu</h3>
           <div class="row" id="jstyle">
@@ -174,6 +176,24 @@ const GL_L=rink.x+14, GL_R=rink.x+rink.w-14;
 const cam={x:0,y:0};
 
 let diff=1,running=false,over=false,mode='match';
+/* ---------- síla botů (0 Lehký, 1 Střední, 2 Těžký, 3 Legenda) ----------
+   spd/acc   rychlost a rozběh polních hráčů soupeře
+   dosah     z jaké dálky bot střílí, sance = šance střelit v každém snímku
+   chytra    jak často míří do rohu, který brankář zrovna nehlídá (počítá i s jeho pohybem)
+   chyba     jak moc se při míření splete, v0/v1 = rychlost normální/silné rány, silnaP = jak často silná
+   prihrava/pod   šance na nahrávku volnému spoluhráči, bez tlaku / pod tlakem
+   kradeni/rKrad  šance a dosah vypíchnutí míčku, tlak = kolik soupeřů se hrne za míčkem
+   wy        jak věrně obránci sledují míček do stran (menší = víc)
+   gk*       brankář soupeře: rychlost, rozběh, šance chytit; najDosah = z jaké dálky střílí v nájezdu */
+const DIFFP=[
+ {n:'Lehký',e:'🐣',rohy:50,spd:3.0,acc:0.50,dosah:540,sance:0.040,chyba:95,chytra:0,   v0:17,v1:21,silnaP:0.2,prihrava:0.003,pod:0.005,kradeni:0.012,rKrad:58,tlak:1,wy:0.58,gkSp:8.0, gkAcc:1.8,gkChyt:0.38,najDosah:500,najChytra:0.4},
+ {n:'Střední',e:'😺',rohy:62,spd:3.8,acc:0.60,dosah:520,sance:0.050,chyba:70,chytra:0.3,v0:20,v1:25,silnaP:0.4,prihrava:0.004,pod:0.012,kradeni:0.022,rKrad:62,tlak:1,wy:0.50,gkSp:9.5, gkAcc:2.2,gkChyt:0.46,najDosah:430,najChytra:0.8},
+ {n:'Těžký',e:'🐺',rohy:80,spd:4.7,acc:0.74,dosah:430,sance:0.080,chyba:35,chytra:0.8, v0:24,v1:28,silnaP:0.7,prihrava:0.005,pod:0.022,kradeni:0.036,rKrad:68,tlak:2,wy:0.32,gkSp:11.0,gkAcc:2.7,gkChyt:0.56,najDosah:390,najChytra:1},
+ {n:'Legenda',e:'😈',rohy:105,spd:5.6,acc:0.85,dosah:400,sance:0.160,chyba:10,chytra:1,   v0:27,v1:29,silnaP:1.0,prihrava:0.006,pod:0.030,kradeni:0.050,rKrad:72,tlak:2,wy:0.22,gkSp:12.5,gkAcc:3.1,gkChyt:0.64,najDosah:300,najChytra:0.85}
+];
+const DP=()=>DIFFP[diff]||DIFFP[1];
+let vyhryObt=[0,0,0,0];
+try{const v=JSON.parse(localStorage.getItem('florbalVyhryObt')||'[]');if(Array.isArray(v))vyhryObt=[0,1,2,3].map(i=>+v[i]||0);}catch(e){}
 let msg="",msgT=0,timeLeft=180,scoreA=0,scoreB=0,T=0,pauseT=0,pauseFn=null;
 let pen=null; // stav nájezdů
 let paused=false,charging=false,charge=0,stamina=100,cheer=0,lastShooter=null,shake=0,celebrate=null,celebrateTeam=0;
@@ -632,31 +652,32 @@ function aiTarget(p){
       const tt=(gx-ball.x)/ball.vx;
       if(tt>0&&tt<220)ty=ball.y+ball.vy*tt;
     }
-    return {x:gx,y:CY+Math.max(-GOALH+14,Math.min(GOALH-14,ty-CY)),sp:9.5};
+    return {x:gx,y:CY+Math.max(-GOALH+14,Math.min(GOALH-14,ty-CY)),sp:p.team==='B'?DP().gkSp:9.5};
   }
-  const D=[0.74,0.94,1.14][diff];
-  const sp=p.team==='A'?3.7:3.8*D;
+  const P=p.team==='B'?DP():DIFFP[1];
+  const sp=p.team==='A'?4.2:P.spd;
   if(ball.owner===p)return {x:goalX,y:CY+(ball.y-CY)*0.35,sp};
   /* za volnym mickem bezi dva nejblizsi, za drzenym jen jeden */
-  const kolikBezi = ball.owner ? 1 : 2;
+  const kolikBezi = ball.owner ? (p.team==='B'&&ball.owner.team==='A'?P.tlak:1) : 2;
   if(poradiKMicku(p) < kolikBezi)return {x:ball.x,y:ball.y,sp};
   const mine=ball.owner&&ball.owner.team===p.team;
   const push=mine?(attackR?420:-420):(attackR?-160:160);
   return {x:Math.max(rink.x+120,Math.min(rink.x+rink.w-120,(p.hx+ball.x)/2+push)),
-          y:(p.hy*1.4+ball.y)/2.4,sp};
+          y:p.team==='B'?p.hy*P.wy+ball.y*(1-P.wy):(p.hy*1.4+ball.y)/2.4,sp};
 }
 // boti (i brankáři) se sami pokoušejí vypíchnout míček tomu, kdo ho drží – i tobě
 function stealCheck(){
   const o=ball.owner;
   if(!o||o.team==='R'||o.cool>0)return;
-  const D=[0.5,1,1.5][diff];
+  const P=DP();
   for(const t of players){
     if(t===o||t.team===o.team||t.team==='R'||t===me||t===kamarad||t.cool>0)continue;
     if(t.goalie){                              // brankář krade jen blízko své brány
       const gx=t.team==='A'?rink.x+65:rink.x+rink.w-65;
       if(Math.abs(o.x-gx)>240)continue;
     }
-    if(Math.hypot(t.x-o.x,t.y-o.y)<60&&Math.random()<0.02*D){
+    const botB=t.team==='B';
+    if(Math.hypot(t.x-o.x,t.y-o.y)<(botB?P.rKrad:60)&&Math.random()<(botB?P.kradeni:0.02)){
       ball.owner=t;o.cool=25;SFX.steal();
       say(t.name+' bere míček! 🥊');
       hlas('bere',0);
@@ -666,22 +687,52 @@ function stealCheck(){
   }
 }
 function botAction(p){
-  const D=[0.5,1,1.5][diff];
+  const P=p.team==='B'?DP():DIFFP[1];             // tví spoluhráči hrají vždycky „středně“
   const attackR=p.team==='A',goalX=attackR?GL_R:GL_L,dist=Math.abs(goalX-p.x);
   if(ball.owner!==p)return;
-  if(dist<560&&Math.random()<0.045*D+0.015){
-    const gy=CY+(Math.random()-.5)*(190-50*D),dx=goalX-p.x,dy=gy-p.y,d=Math.hypot(dx,dy)||1;
-    const sila=Math.random()<0.3;                 // boti si taky občas prásknou pořádnou ránu jako ty
-    const v=sila?26:18;
-    ball.owner=null;ball.free=11;ball.vx=dx/d*v;ball.vy=dy/d*v;p.cool=16;
-    lastShooter=p.name;SFX.shot(sila?1:0.6);
-    hlas(sila?'strela':'rana',1);
-  }else if(Math.random()<0.012&&mode==='match'){
-    let m=null,bd=1e9;
-    players.forEach(t=>{if(t.team===p.team&&t!==p&&!t.goalie){const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;m=t;}}});
-    if(m){const dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy)||1;
-      ball.owner=null;ball.free=10;ball.vx=dx/d*13;ball.vy=dy/d*13;p.cool=12;hlas('nahravka',0);}
+  if(mode==='shootout'){
+    /* Nájezd: bot vždycky vystřelí NA MAX (28), z blízka, a míří do rohu,
+       který tvůj brankář zrovna nehlídá. Dřív střílel z půlky hřiště
+       náhodně a brankář to chytal skoro vždycky. */
+    if(dist<P.najDosah&&Math.random()<0.3)vystrelBot(p,goalX,P,28,P.najChytra);
+    return;
   }
+  if(dist<P.dosah&&Math.random()<P.sance){
+    vystrelBot(p,goalX,P,Math.random()<P.silnaP?P.v1:P.v0,P.chytra);
+  }else if(mode==='match'){
+    // pod tlakem (soupeř těsně u něj) nahrává častěji, a volnému spoluhráči vepředu
+    const tlak=players.some(o=>o.team!==p.team&&o.team!=='R'&&!o.goalie&&Math.hypot(o.x-p.x,o.y-p.y)<90);
+    if(Math.random()<(tlak?P.pod:P.prihrava)){
+      let m=null,bs=-1e9;
+      players.forEach(t=>{
+        if(t.team!==p.team||t===p||t.goalie||t===kamarad)return;
+        const d=Math.hypot(t.x-p.x,t.y-p.y);
+        if(d>900||d<80)return;
+        let volny=999;players.forEach(o=>{if(o.team!==p.team&&o.team!=='R')volny=Math.min(volny,Math.hypot(o.x-t.x,o.y-t.y));});
+        const sc=(attackR?t.x:-t.x)*0.5+volny*1.2-d*0.35;
+        if(sc>bs){bs=sc;m=t;}
+      });
+      if(m){const dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy)||1;
+        ball.owner=null;ball.free=10;ball.vx=dx/d*13;ball.vy=dy/d*13;p.cool=12;hlas('nahravka',0);}
+    }
+  }
+}
+/* Střela bota: míří do rohu branky, kde brankář zrovna není (počítá i s tím,
+   kam se pohybuje); `chytra` = šance, že to takhle udělá, jinak střelí
+   někam náhodně. Čím lepší bot, tím menší chyba při míření. */
+function vystrelBot(p,goalX,P,v,chytra){
+  const gk=players.find(q=>q.goalie&&q.team!==p.team);
+  let gy;
+  if(gk&&Math.random()<chytra){
+    const kde=(gk.y+gk.vy*6)-CY;
+    const strana=Math.abs(kde)<14?(Math.random()<.5?-1:1):(kde>0?-1:1);
+    gy=CY+strana*P.rohy+(Math.random()-.5)*2*P.chyba;
+  }else gy=CY+(Math.random()-.5)*2*Math.max(P.chyba,60);
+  gy=Math.max(CY-GOALH+8,Math.min(CY+GOALH-8,gy));
+  const dx=goalX-p.x,dy=gy-p.y,d=Math.hypot(dx,dy)||1;
+  ball.owner=null;ball.free=11;ball.vx=dx/d*v;ball.vy=dy/d*v;p.cool=16;
+  lastShooter=p.name;SFX.shot(v>24?1:0.6);
+  hlas(v>24?'strela':'rana',1);
 }
 function step(){
   if(pauseT>0){if(--pauseT===0&&pauseFn){const f=pauseFn;pauseFn=null;f();}return;}
@@ -749,7 +800,7 @@ function step(){
       kamaradStamina=Math.max(0,Math.min(100,kamaradStamina+(sprint&&s>1.5?-0.9:0.35)));
     }else{
       const t=aiTarget(p),dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy)||1;
-      const acc=p.goalie?2.2:0.55;   // brankář reaguje bleskově
+      const acc=p.goalie?(p.team==='B'?DP().gkAcc:2.2):(p.team==='B'?DP().acc:0.62);   // brankář reaguje bleskově
       if(d>8){p.vx+=dx/d*acc;p.vy+=dy/d*acc;}
       const s=Math.hypot(p.vx,p.vy);if(s>t.sp){p.vx*=t.sp/s;p.vy*=t.sp/s;}
     }
@@ -815,7 +866,7 @@ function step(){
           p.saveCd=14;
           if(p.team==='A')stats.saves++;
           SFX.save();
-          if(ball.free===0&&Math.random()<0.45){        // brankáři (tví i botovi) chytají spolehlivěji
+          if(ball.free===0&&Math.random()<(p.team==='B'?DP().gkChyt:0.46)){        // brankáři (tví i botovi) chytají spolehlivěji
             ball.owner=p;hlas('zakrok',2);
           }else{                                       // vyrazil
             /* Vyrazit se musí OD SVÉ BRANKY do pole, ne „kamkoli od brankáře" –
@@ -876,6 +927,10 @@ function endGame(){
   }
   dokoncetEndGame();
 }
+function obnovVyhry(){
+  const el=document.getElementById('vyhryInfo');
+  if(el)el.textContent='Výhry: '+DIFFP.map((d,i)=>d.e+' '+vyhryObt[i]).join('   ');
+}
 function dokoncetEndGame(){
   const m=document.getElementById('menu');m.style.display='flex';
   m.querySelector('h1').textContent=scoreA>scoreB?'🏆 VYHRÁLI JSTE! '+scoreA+':'+scoreB
@@ -893,9 +948,18 @@ function dokoncetEndGame(){
   } else serie=0;
   try{localStorage.setItem('florbalSerie',serie);}catch(e){}
   if(typeof obnovZlatyDres==='function')obnovZlatyDres();
+  let vyhraTxt='';
+  if(!SIT.zapnuto){
+    vyhraTxt='   '+DP().e+' Bot: '+DP().n;
+    if(scoreA>scoreB){
+      vyhryObt[diff]++;try{localStorage.setItem('florbalVyhryObt',JSON.stringify(vyhryObt));}catch(e){}
+      if(vyhryObt[diff]===1&&diff>=2)vyhraTxt+=' – 🎖️ PRVNÍ VÝHRA NAD BOTEM '+DP().n.toUpperCase()+'!';
+    }
+  }
+  obnovVyhry();
   document.getElementById('stats').textContent=
     '🏑 Tvoje střely: '+stats.shots+'   🧤 Zákroky tvého brankáře: '+stats.saves+
-    (g?'   ⭐ Nejlepší střelec: '+g[0]+' ('+g[1]+')':'')+rec+serieTxt;
+    (g?'   ⭐ Nejlepší střelec: '+g[0]+' ('+g[1]+')':'')+rec+serieTxt+vyhraTxt;
   document.getElementById('play').textContent='HRÁT ZNOVU';
 }
 
@@ -1502,6 +1566,7 @@ document.querySelectorAll('#jstyle .dbtn').forEach(b=>{
   };
 });
 obnovZlatyDres();
+obnovVyhry();
 function buildSel(id){
   const box=document.getElementById(id);box.innerHTML='';
   Object.keys(TEAMS).forEach(k=>{

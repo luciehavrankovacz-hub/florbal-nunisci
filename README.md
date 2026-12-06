@@ -87,3 +87,8 @@ tlačítka **Založit hru** / **Připojit se**.
 - Víc než jeden kamarád najednou (sit.js umí až 7).
 - Vlastní editor sestavy (kdo hraje na jaké pozici).
 - Uložení nejlepšího skóre per obtížnost, ne jen jedno globální číslo.
+
+## Chytřejší boti a Legenda (6. 12. 2026)
+- Boti jsou o dost lepší: rychlejší, přesnější, tvrdší střelba, víc kradou míček, brankář chytá lépe a chytře míří do rohů.
+- Nová obtížnost 😈 **Legenda** (nejtěžší) + počítadlo výher za každou obtížnost.
+- V nájezdech boti vždy střílejí naplno.
