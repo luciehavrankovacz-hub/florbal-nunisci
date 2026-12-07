@@ -448,6 +448,26 @@ function resetPositions(dir){
 }
 
 // ---------- nájezdy ----------
+/* ---------- střídačka ----------
+   Při nájezdu sedí zbytek obou týmů u horního mantinelu. Když nájezd
+   padne, hráči střelcova týmu vyběhnou a jdou se s ním radovat. */
+let stridacka=[];
+function soupiska(key,team){
+  const T=TEAMS[key],l=T.names.map((n,i)=>P(n,T.type,T.furs[i],T.jersey,team,0,0,i===0));
+  assignNums(l,T);return l;
+}
+function posadStridacku(strelecTym,strelecIdx){
+  stridacka=[];
+  ['A','B'].forEach(tym=>{
+    const l=soupiska(tym==='A'?keyA:keyB,tym);
+    const hraje=tym===strelecTym?strelecIdx:0;      // střelec, nebo brankář v bráně
+    if(tym===strelecTym)players[1].num=l[strelecIdx].num;
+    l.filter((p,i)=>i!==hraje).forEach((p,i)=>{
+      p.x=FW/2+(tym==='A'?-1:1)*(90+i*66);p.y=rink.y+30;p.dx=0;p.dy=1;
+      stridacka.push(p);
+    });
+  });
+}
 function setupPen(turn){
   const A=TEAMS[keyA],B=TEAMS[keyB];
   players=[];
@@ -457,7 +477,8 @@ function setupPen(turn){
   players.push(P(G.names[0],G.type,G.furs[0],G.jersey,goalieTeam,gx,CY,true));
   const S=turn==='A'?A:B, sx=turn==='A'?FW/2-260:FW/2+260;
   players.push(P(S.names[1+pen.round%5],S.type,S.furs[1+pen.round%5],S.jersey,turn,sx,CY));
-  players[0].num=1;players[1].num=9;
+  players[0].num=1;
+  posadStridacku(turn,1+pen.round%5);
   referee=P('Pandík','panda','#ffffff','#222222','R',FW/2,CY-240,false,true);
   me=turn==='A'?players[1]:players[0];   // útočíš, nebo chytáš za brankáře
   ball.owner=players[1];ball.free=0;ball.vx=0;ball.vy=0;
@@ -489,14 +510,23 @@ function penNext(){
   }
   setupPen('A');
 }
-function penEnd(txt){
+function penEnd(txt,gol){
   if(pen.done)return;
   pen.done=true;running=false;say(txt);
-  pauseT=90;pauseFn=()=>{
+  const dal=()=>{
     if(pen.foul){mode='match';resetPositions(1);running=true;say('Hraje se dál! 🏑');return;}
     if(pen.round>pen.max&&pen.turn==='B'&&scoreA!==scoreB){endGame();return;}
     penNext();if(!over)running=true;
   };
+  if(gol===pen.turn&&!SIT.zapnuto){                  // nájezd padl – tvůj i botův
+    const strelec=players[1];
+    const parta=stridacka.filter(p=>p.team===pen.turn);
+    stridacka=stridacka.filter(p=>p.team!==pen.turn);
+    players.push(...parta);
+    zacniOslavu(strelec,'gol',dal);
+    return;
+  }
+  pauseT=90;pauseFn=dal;
 }
 // faul – rozhodčí Pandík píská nájezd pro tým 'team'
 function foul(team){
@@ -980,7 +1010,7 @@ function goal(team){
     if(scorer){celebrate={p:scorer,t:80};if(hattrick)confetti(scorer.x,scorer.y-40,70);}
   }
   charging=false;charge=0;
-  if(mode==='shootout'){penEnd(team==='A'?'GÓÓÓL! Píp! 🎉🐼':'Soupeř dal gól… 😿');return;}
+  if(mode==='shootout'){penEnd(team==='A'?'GÓÓÓL! Píp! 🎉🐼':'Soupeř dal gól… 😿',team);return;}
   divaci();
   if(hattrick)hlas('hattrick',6);
   else if(Math.random()<0.45)hlas('t_'+(team==='A'?keyA:keyB),5);
@@ -1002,7 +1032,7 @@ function endGame(){
   running=false;over=true;
   if(scoreA!==scoreB){
     // po nájezdech jsou na hřišti jen dva – na oslavu nastoupí celé týmy
-    if(mode==='shootout')makeTeams();
+    if(mode==='shootout'){makeTeams();stridacka=[];}
     const brankar=players.find(p=>p.goalie&&p.team===(scoreA>scoreB?'A':'B'));
     zacniOslavu(brankar,'vyhra',dokoncetEndGame);
     confetti(brankar.x,brankar.y-60,120);SFX.goal();shake=10;
@@ -1670,6 +1700,7 @@ function loop(ted){
   ctx.save();ctx.translate(-Math.round(cam.x)+sx,-Math.round(cam.y)+sy);
   drawField();
   if(coachA)drawCoach(coachA);if(coachB)drawCoach(coachB);
+  if(mode==='shootout')for(const p of stridacka){p.anim+=0.03;drawPlush(p);}   // hráči na střídačce
   /* Dvakrát players.filter() znamenalo dvě nová pole každý snímek. */
   for(const p of players)if(p.team==='B')drawPlush(p);
   if(referee)drawPlush(referee);

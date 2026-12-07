@@ -104,3 +104,6 @@ tlačítka **Založit hru** / **Připojit se**.
 ## Skóre a čas (7. 12. 2026)
 - Hra se přizpůsobí výšce okna, takže se nahoře neschová výsledková tabule.
 - Větší tabule se skóre a nápisem „Zbývá do konce“; posledních 30 vteřin čas bliká.
+
+## Střídačka (7. 12. 2026)
+- Při nájezdu sedí ostatní hráči u horního mantinelu (`stridacka`). Když nájezd padne (tvůj i botův), vyběhnou a radují se se střelcem. Ve hře po internetu zatím ne.
