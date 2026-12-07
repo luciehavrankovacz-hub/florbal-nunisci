@@ -92,3 +92,8 @@ tlačítka **Založit hru** / **Připojit se**.
 - Boti jsou o dost lepší: rychlejší, přesnější, tvrdší střelba, víc kradou míček, brankář chytá lépe a chytře míří do rohů.
 - Nová obtížnost 😈 **Legenda** (nejtěžší) + počítadlo výher za každou obtížnost.
 - V nájezdech boti vždy střílejí naplno.
+
+## Oslavy (7. 12. 2026)
+- Po gólu střelec utíká, spoluhráči ho honí, a když ho doženou, radují se kolem něj.
+- Po výhře celý vítězný tým honí svého brankáře (i po nájezdech).
+- Kód: `zacniOslavu(vudce,typ,konec)` a `oslavaKrok()` v `index.html`.
