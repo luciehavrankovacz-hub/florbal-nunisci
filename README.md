@@ -120,3 +120,4 @@ tlačítka **Založit hru** / **Připojit se**.
 - Stav 30×/s + zpráva `sestava`, když se změní hráči na hřišti; kamarád přehrává se zpožděním 100 ms a prokládá polohy.
 - Mobil: joystick a tlačítka (`#dotyk`) jen napodobují klávesy.
 - Omezení: svět počítá zakladatel – nesmí okno schovat. Bez TURN serveru nemusí spojení projít přes některá mobilní data / školní sítě. Samostatné nájezdy ve dvou nejsou.
+- Rozehrávka: klikne se (ťukne) na cíl – `rozehrajNa(x,y)`; blízko brány = střela, jinak přihrávka a spoluhráč si pro ni doběhne. Kamarád posílá zprávu `klik`.
