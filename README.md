@@ -97,3 +97,6 @@ tlačítka **Založit hru** / **Připojit se**.
 - Po gólu střelec utíká, spoluhráči ho honí, a když ho doženou, radují se kolem něj.
 - Po výhře celý vítězný tým honí svého brankáře (i po nájezdech).
 - Kód: `zacniOslavu(vudce,typ,konec)` a `oslavaKrok()` v `index.html`.
+
+## Hala (7. 12. 2026)
+- Místo fotbalového trávníku se hraje v hale: dřevěné parkety, odlesky světel, bílé mantinely s reklamami, tribuny a florbalové čáry. Velikost hřiště a branky zůstaly.

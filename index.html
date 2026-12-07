@@ -1093,24 +1093,58 @@ function drawField(){
 }
 
 function drawFieldPlny(){
-  const g=ctx.createLinearGradient(0,0,0,FH);g.addColorStop(0,'#1b2450');g.addColorStop(1,'#0d1330');
-  ctx.fillStyle=g;ctx.fillRect(0,0,FW,FH);
-  [0,FH-56].forEach(oy=>{ctx.fillStyle='#161d3d';ctx.fillRect(0,oy,FW,56);});
-  const wood=ctx.createLinearGradient(0,rink.y,0,rink.y+rink.h);
-  wood.addColorStop(0,'#2f8f5e');wood.addColorStop(.5,'#38ab70');wood.addColorStop(1,'#2b8256');
-  ctx.fillStyle=wood;roundRect(rink.x,rink.y,rink.w,rink.h,70);ctx.fill();
-  ctx.save();ctx.globalAlpha=.1;
-  for(let x=rink.x;x<rink.x+rink.w;x+=70){ctx.fillStyle=(x/70|0)%2?'#fff':'#000';ctx.fillRect(x,rink.y+6,70,rink.h-12);}
+  // ---------- sportovní hala ----------
+  ctx.fillStyle='#3a3f4c';ctx.fillRect(0,0,FW,FH);
+  // tribuny nahoře a dole (schody s lavicemi, na nich fandí diváci)
+  [0,FH-56].forEach(oy=>{
+    ctx.fillStyle='#252a37';ctx.fillRect(0,oy,FW,56);
+    ctx.fillStyle='#5b6274';for(let i=0;i<3;i++)ctx.fillRect(0,oy+14+i*17,FW,4);
+  });
+  // dřevěné parkety
+  ctx.save();roundRect(rink.x,rink.y,rink.w,rink.h,70);ctx.clip();
+  const prkna=['#b98049','#c08850','#b27943','#c58e57','#ad743f','#bc844c'];
+  for(let y=rink.y,r=0;y<rink.y+rink.h;y+=34,r++){
+    for(let x=rink.x-(r*97)%230,i=0;x<rink.x+rink.w;x+=230,i++){
+      ctx.fillStyle=prkna[(r*5+i*3+(r*i)%7)%prkna.length];ctx.fillRect(x,y,230,34);
+      ctx.fillStyle='#0000002e';ctx.fillRect(x,y,2,34);
+    }
+    ctx.fillStyle='#00000026';ctx.fillRect(rink.x,y,rink.w,1.5);
+  }
+  // odlesky stropních světel na lakované podlaze
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++){
+    const lx=rink.x+rink.w*(i+0.5)/4,ly=rink.y+rink.h*(j*2+1)/4;
+    const sv=ctx.createRadialGradient(lx,ly,10,lx,ly,270);
+    sv.addColorStop(0,'#fff4d640');sv.addColorStop(.5,'#fff4d618');sv.addColorStop(1,'#fff4d600');
+    ctx.fillStyle=sv;ctx.fillRect(lx-270,ly-270,540,540);
+  }
   ctx.restore();
-  ctx.lineWidth=10;ctx.strokeStyle='#f3f6ff';roundRect(rink.x,rink.y,rink.w,rink.h,70);ctx.stroke();
-  ctx.lineWidth=5;ctx.strokeStyle='#ffffffcc';
+  // florbalové čáry: půlicí čára, střed, body na vhazování a brankoviště
+  ctx.lineWidth=5;ctx.strokeStyle='#ffffffe6';ctx.fillStyle='#ffffffe6';
   ctx.beginPath();ctx.moveTo(FW/2,rink.y);ctx.lineTo(FW/2,rink.y+rink.h);ctx.stroke();
-  ctx.beginPath();ctx.arc(FW/2,CY,150,0,7);ctx.stroke();
-  ctx.beginPath();ctx.arc(FW/2,CY,14,0,7);ctx.fillStyle='#ffffffcc';ctx.fill();
-  [rink.x+300,rink.x+rink.w-300].forEach(x=>{ctx.beginPath();ctx.arc(x,CY,190,0,7);ctx.stroke();});
-  // brankoviště
+  ctx.beginPath();ctx.arc(FW/2,CY,11,0,7);ctx.fill();
+  [rink.x+80,FW/2,rink.x+rink.w-80].forEach(x=>{
+    [rink.y+110,rink.y+rink.h-110].forEach(y=>{
+      ctx.beginPath();ctx.moveTo(x-16,y-16);ctx.lineTo(x+16,y+16);
+      ctx.moveTo(x+16,y-16);ctx.lineTo(x-16,y+16);ctx.stroke();});});
   [[rink.x,1],[rink.x+rink.w,-1]].forEach(([x,d])=>{
-    ctx.beginPath();ctx.rect(x,CY-190,d*250,380);ctx.stroke();});
+    ctx.beginPath();ctx.rect(x,CY-230,d*290,460);ctx.stroke();       // velké brankoviště
+    ctx.beginPath();ctx.rect(x,CY-165,d*130,330);ctx.stroke();});    // malé brankoviště
+  // mantinely – nízká bílá ohrada kolem celé plochy
+  ctx.lineWidth=24;ctx.strokeStyle='#20242e';roundRect(rink.x,rink.y,rink.w,rink.h,70);ctx.stroke();
+  ctx.lineWidth=19;ctx.strokeStyle='#f4f6fb';roundRect(rink.x,rink.y,rink.w,rink.h,70);ctx.stroke();
+  // reklamy na mantinelech
+  const reklamy=[['PLYŠ ARÉNA','#d8342f'],['ŇUŇÍSCI','#1f5fc4'],['MRKVOVÝ DŽUS','#e8761c'],
+                 ['FLORBAL LIGA','#1c8a4b'],['POLŠTÁŘKY s.r.o.','#7a45bd']];
+  ctx.font='bold 13px Verdana';ctx.textAlign='center';ctx.textBaseline='middle';
+  [rink.y,rink.y+rink.h].forEach((y,s)=>{
+    for(let x=rink.x+190,i=s*2;x<rink.x+rink.w-120;x+=250,i++){
+      if(Math.abs(x-FW/2)<90)continue;
+      const [text,barva]=reklamy[i%reklamy.length];
+      ctx.fillStyle=barva;ctx.fillRect(x-75,y-8.5,150,17);
+      ctx.fillStyle='#fff';ctx.fillText(text,x,y+0.5);
+    }
+  });
+  ctx.textBaseline='alphabetic';
   drawGoal(rink.x+10,TEAMS[keyA].jersey,-1);
   drawGoal(rink.x+rink.w-10,TEAMS[keyB].jersey,1);
 }
@@ -1327,6 +1361,7 @@ function drawEffects(){
 function drawBall(){
   ctx.save();
   ctx.fillStyle='#00000033';ctx.beginPath();ctx.ellipse(ball.x,ball.y+9,10,4,0,0,7);ctx.fill();
+  ctx.strokeStyle='#33261acc';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.stroke();   // obrys, ať je na parketách vidět
   const g=ctx.createRadialGradient(ball.x-3,ball.y-4,1,ball.x,ball.y,ball.r);
   g.addColorStop(0,'#fff');g.addColorStop(1,'#c9d2e0');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();
@@ -1339,7 +1374,7 @@ function drawMinimap(){
   ctx.save();
   ctx.fillStyle='#0b1029d0';roundRect(mx-6,my-6,mw+12,mh+12,10);ctx.fill();
   ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;roundRect(mx-6,my-6,mw+12,mh+12,10);ctx.stroke();
-  ctx.fillStyle='#2f8f5e';ctx.fillRect(mx,my,mw,mh);
+  ctx.fillStyle='#a9743f';ctx.fillRect(mx,my,mw,mh);
   ctx.strokeStyle='#ffffff88';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(mx+mw/2,my);ctx.lineTo(mx+mw/2,my+mh);ctx.stroke();
   ctx.fillStyle=TEAMS[keyA].jersey;ctx.fillRect(mx,my+(CY-GOALH)*s,4,GOALH*2*s);
@@ -1585,7 +1620,7 @@ function kresliNahled(){
     const g=nahledG;
     g.clearRect(0,0,1000,190);
     const podlaha=g.createLinearGradient(0,120,0,190);
-    podlaha.addColorStop(0,'#2fa86a00');podlaha.addColorStop(1,'#2fa86a99');
+    podlaha.addColorStop(0,'#c0885000');podlaha.addColorStop(1,'#c08850cc');
     g.fillStyle=podlaha;g.fillRect(0,120,1000,70);
     g.strokeStyle='#ffffff55';g.lineWidth=3;
     g.beginPath();g.moveTo(500,140);g.lineTo(500,190);g.stroke();
