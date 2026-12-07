@@ -5,7 +5,9 @@
 <title>Florbal Ňuňísků</title>
 <style>
   html,body{margin:0;padding:0;background:#0b1024;font-family:"Segoe UI",Verdana,sans-serif;color:#fff;overflow-x:hidden;}
-  #wrap{position:relative;width:1360px;max-width:100vw;margin:0 auto;}
+  /* hra se vždycky vejde celá do okna, jinak se nahoře schová skóre a čas */
+  #wrap{position:relative;width:min(1360px,100vw,calc((100vh - 100px) * 1360 / 760));margin:0 auto;}
+  html,body{overflow:hidden;}
   canvas{display:block;width:100%;border-radius:16px;box-shadow:0 0 40px #000a;background:#0d1330;}
   #hud{display:flex;gap:12px;align-items:center;justify-content:center;padding:10px;flex-wrap:wrap;}
   .btn{font-size:24px;font-weight:bold;padding:12px 22px;border:none;border-radius:14px;cursor:pointer;
@@ -14,7 +16,7 @@
   .b1{background:#e8433f} .b2{background:#2fa8e0} .b3{background:#3fbf6a} .b4{background:#8a63d2}
   .key{display:block;font-size:12px;font-weight:normal;opacity:.85}
   /* ---------- úvodní obrazovka ---------- */
-  #menu{position:absolute;inset:0;display:flex;border-radius:16px;overflow:auto;text-align:center;
+  #menu{position:fixed;inset:0;z-index:5;display:flex;overflow:auto;text-align:center;
         background:
           radial-gradient(ellipse 70% 45% at 50% 108%,#23a35f 0%,#1b7a49 38%,transparent 70%),
           radial-gradient(circle at 12% 8%,#4a5fd0aa 0%,transparent 38%),
@@ -73,6 +75,14 @@
   details.navod summary{cursor:pointer;font-weight:bold;color:#ffd84d;font-size:16px;text-align:center}
   details.navod p{font-size:15px;line-height:1.55;color:#cfe0ff;margin:8px 0 2px}
   @media (max-width:760px){.karty{grid-template-columns:1fr}#menu h1{font-size:38px}.big{font-size:32px;padding:14px 40px}}
+  /* nižší obrazovka (notebook): menší tlačítka pod hřištěm a o něco menší menu */
+  @media (max-height:950px){
+    #wrap{width:min(1360px,100vw,calc((100vh - 74px) * 1360 / 760));}
+    #hud{padding:5px;gap:8px}
+    #hud .btn{font-size:16px;padding:6px 14px}
+    #hud .key{font-size:11px}
+    #menuObal{zoom:.86}
+  }
 </style>
 </head>
 <body>
@@ -1389,19 +1399,30 @@ function drawMinimap(){
 }
 function drawHud(){
   ctx.save();ctx.textAlign='center';
-  ctx.fillStyle='#0b1029dd';roundRect(VW/2-330,6,660,54,16);ctx.fill();
-  ctx.strokeStyle='#ffd84d';ctx.lineWidth=3;roundRect(VW/2-330,6,660,54,16);ctx.stroke();
-  ctx.font='bold 27px Verdana';
-  ctx.fillStyle=TEAMS[keyA].jersey;ctx.fillText(TEAMS[keyA].emoji+' '+TEAMS[keyA].label+(jaJsemTym('A')?' (ty)':'')+' '+scoreA,VW/2-175,44);
-  ctx.fillStyle='#fff';ctx.font='bold 30px Verdana';
-  if(mode==='match'){const mm=Math.floor(timeLeft/60),ss=Math.floor(timeLeft%60);
-    ctx.fillText(mm+':'+(ss<10?'0':'')+ss,VW/2,44);}
-  else ctx.fillText(Math.ceil(pen.timer)+'s',VW/2,44);
-  ctx.font='bold 27px Verdana';
-  ctx.fillStyle=TEAMS[keyB].jersey;ctx.fillText(scoreB+' '+TEAMS[keyB].label+(jaJsemTym('B')?' (ty)':'')+' '+TEAMS[keyB].emoji,VW/2+175,44);
+  // výsledková tabule: tým a skóre – kolik času zbývá – skóre a tým
+  ctx.fillStyle='#0b1029ee';roundRect(VW/2-380,6,760,82,18);ctx.fill();
+  ctx.strokeStyle='#ffd84d';ctx.lineWidth=3;roundRect(VW/2-380,6,760,82,18);ctx.stroke();
+  [[keyA,'A',scoreA,-1],[keyB,'B',scoreB,1]].forEach(([k,tym,skore,s])=>{
+    const t=TEAMS[k];
+    ctx.fillStyle=t.jersey;ctx.font='bold 24px Verdana';
+    ctx.fillText(t.emoji+' '+t.label,VW/2+s*262,45);
+    ctx.font='15px Verdana';ctx.fillStyle='#dce6ff';
+    ctx.fillText(jaJsemTym(tym)?'(ty)':'(soupeř)',VW/2+s*262,70);
+    ctx.fillStyle='#fff';ctx.font='bold 52px Verdana';
+    ctx.fillText(skore,VW/2+s*135,66);
+  });
+  let cas,popis,malo;
+  if(mode==='match'){
+    const z=Math.ceil(timeLeft),ss=z%60;
+    cas=Math.floor(z/60)+':'+(ss<10?'0':'')+ss;popis='ZBÝVÁ DO KONCE';malo=timeLeft<=30;
+  }else{cas=Math.max(0,Math.ceil(pen.timer))+' s';popis='NA NÁJEZD';malo=pen.timer<=4;}
+  ctx.font='bold 13px Verdana';ctx.fillStyle='#ffd84d';ctx.fillText(popis,VW/2,28);
+  ctx.font='bold 44px Verdana';
+  ctx.fillStyle=!malo?'#fff':(T%40<20?'#ff5a4d':'#ffd84d');     // posledních 30 s bliká
+  ctx.fillText(cas,VW/2,73);
   if(mode==='shootout'){
     ctx.font='bold 22px Verdana';ctx.fillStyle='#ffd84d';
-    ctx.fillText('🎯 NÁJEZD '+pen.round+' – '+(pen.turn==='A'?'střílíš TY':'střílí soupeř'),VW/2,88);
+    ctx.fillText('🎯 NÁJEZD '+pen.round+' – '+(pen.turn==='A'?'střílíš TY':'střílí soupeř'),VW/2,116);
   }
   // ovládání
   const bx=16,by=VH-216;

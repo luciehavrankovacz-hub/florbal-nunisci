@@ -100,3 +100,7 @@ tlačítka **Založit hru** / **Připojit se**.
 
 ## Hala (7. 12. 2026)
 - Místo fotbalového trávníku se hraje v hale: dřevěné parkety, odlesky světel, bílé mantinely s reklamami, tribuny a florbalové čáry. Velikost hřiště a branky zůstaly.
+
+## Skóre a čas (7. 12. 2026)
+- Hra se přizpůsobí výšce okna, takže se nahoře neschová výsledková tabule.
+- Větší tabule se skóre a nápisem „Zbývá do konce“; posledních 30 vteřin čas bliká.
