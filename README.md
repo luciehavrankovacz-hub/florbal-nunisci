@@ -110,7 +110,7 @@ tlačítka **Založit hru** / **Připojit se**.
 
 ## Třetiny, fauly a plynulé oslavy (7. 12. 2026)
 - 3 třetiny po 1 minutě, čistý čas (hodiny stojí), mezi nimi přestávka a vhazování ve středu.
-- Tlačítko V proti soupeři s míčkem: 5 % tvrdý faul (nájezd), 20 % volný úder soupeře, jinak vypíchnutí. Boti: 2 % / 5 %.
+- Tlačítko V proti soupeři s míčkem: 5 % tvrdý faul (nájezd), 20 % volný úder soupeře, jinak vypíchnutí. Boti: viz níže.
 - Volný úder podle pravidel IFF 2026 (506): z místa přestupku, mimo brankoviště, soupeři 3 m daleko, smí se střílet přímo na bránu.
 - Oslavy: 6 různých stylů běhu, plynulý pohyb.
 - Zatím bez výměny stran mezi třetinami.
@@ -121,3 +121,4 @@ tlačítka **Založit hru** / **Připojit se**.
 - Mobil: joystick a tlačítka (`#dotyk`) jen napodobují klávesy.
 - Omezení: svět počítá zakladatel – nesmí okno schovat. Bez TURN serveru nemusí spojení projít přes některá mobilní data / školní sítě. Samostatné nájezdy ve dvou nejsou.
 - Rozehrávka: klikne se (ťukne) na cíl – `rozehrajNa(x,y)`; blízko brány = střela, jinak přihrávka a spoluhráč si pro ni doběhne. Kamarád posílá zprávu `klik`.
+- Soupeřův bot při braní míčku (proti botům): 10 % nájezd, 40 % volný úder (přání z 7. 12.). Tvoji spoluhráči a boti ve hře s kamarádem: 2 % / 5 %.

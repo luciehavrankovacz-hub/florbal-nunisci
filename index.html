@@ -963,11 +963,19 @@ function stealCheck(){
     }
     const botB=t.team==='B';
     if(Math.hypot(t.x-o.x,t.y-o.y)<(botB?P.rKrad:60)&&Math.random()<(botB?P.kradeni:0.02)){
+      if(mode==='match'&&dohravka<=0){
+        /* Soupeřův bot při braní míčku fauluje často: 10 % tvrdě (nájezd),
+           40 % volný úder. Tvoji spoluhráči jen 2 % a 5 %. Ve hře s kamarádem
+           mají boti obou týmů stejné 2 % a 5 %, ať je to fér. */
+        const souperuvBot=botB&&!SIT.zapnuto,tvrde=souperuvBot?0.10:0.02,uder=souperuvBot?0.40:0.05;
+        const los=Math.random();
+        if(los<tvrde){tvrdyFaul(o.team,o);return;}
+        if(los<tvrde+uder){volnyUder(o.team,o.x,o.y,o);
+          say('PÍÍP! 🐼 Faul od '+t.name+'! Volný úder pro '+TEAMS[o.team==='A'?keyA:keyB].label);return;}
+      }
       ball.owner=t;o.cool=25;SFX.steal();
       say(t.name+' bere míček! 🥊');
       hlas('bere',0);
-      if(mode==='match'&&dohravka<=0){const los=Math.random();     // i boti faulují: 2 % tvrdě, 5 % volný úder
-        if(los<0.02)tvrdyFaul(o.team,o);else if(los<0.07)volnyUder(o.team,o.x,o.y,o);}
       return;
     }
   }
