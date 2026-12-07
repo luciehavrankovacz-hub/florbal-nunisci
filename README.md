@@ -107,3 +107,10 @@ tlačítka **Založit hru** / **Připojit se**.
 
 ## Střídačka (7. 12. 2026)
 - Při nájezdu sedí ostatní hráči u horního mantinelu (`stridacka`). Když nájezd padne (tvůj i botův), vyběhnou a radují se se střelcem. Ve hře po internetu zatím ne.
+
+## Třetiny, fauly a plynulé oslavy (7. 12. 2026)
+- 3 třetiny po 1 minutě, čistý čas (hodiny stojí), mezi nimi přestávka a vhazování ve středu.
+- Tlačítko V proti soupeři s míčkem: 5 % tvrdý faul (nájezd), 20 % volný úder soupeře, jinak vypíchnutí. Boti: 2 % / 5 %.
+- Volný úder podle pravidel IFF 2026 (506): z místa přestupku, mimo brankoviště, soupeři 3 m daleko, smí se střílet přímo na bránu.
+- Oslavy: 6 různých stylů běhu, plynulý pohyb.
+- Zatím bez výměny stran mezi třetinami.

@@ -151,6 +151,8 @@
            💥 <b>Střela:</b> drž <b>mezerník</b> a nabíjej sílu, pusť = vystřelíš. <b>N</b> = nahrát, <b>V</b> = vypíchnout míček / sebrat volný, <b>B</b> = stop.<br>
            🔄 <b>Z</b> = přepnout na hráče nejblíž míčku. Ty máš nad hlavou žlutou šipku <b>TY</b>. <b>P</b> nebo <b>ESC</b> = pauza, <b>M</b> = ztlumit zvuk.<br>
            🗺️ Hřiště je mnohem větší než obrazovka – kamera jede za tebou, vpravo nahoře je mapka. Hraje se <b>5+1 na 5+1</b>.<br>
+           ⏱️ <b>3 třetiny po 1 minutě</b> – hodiny stojí při gólu, faulu, volném úderu i nájezdu.<br>
+           🟥 Pozor s <b>V</b>: někdy je to faul! Volný úder soupeře (rozehraje se mezerníkem nebo N), a opravdu tvrdý faul = nájezd.<br>
            🐼 <b>Rozhodčí Pandík</b> píská faul a nájezdy, 📣 <b>trenéři</b> fandí a při gólu skáčou nejvíc. <b>Kapitán</b> má číslo 7 a žlutý odznak <b>C</b>.<br>
            👥 <b>S kamarádem:</b> jeden založí hru a řekne kód, druhý ho opíše. Ty hraješ za levý tým, kamarád ovládá jednoho hráče soupeře <b>jen klávesnicí</b>.</p>
       </details>
@@ -204,7 +206,7 @@ const DIFFP=[
 const DP=()=>DIFFP[diff]||DIFFP[1];
 let vyhryObt=[0,0,0,0];
 try{const v=JSON.parse(localStorage.getItem('florbalVyhryObt')||'[]');if(Array.isArray(v))vyhryObt=[0,1,2,3].map(i=>+v[i]||0);}catch(e){}
-let msg="",msgT=0,timeLeft=180,scoreA=0,scoreB=0,T=0,pauseT=0,pauseFn=null;
+let msg="",msgT=0,timeLeft=60,scoreA=0,scoreB=0,T=0,pauseT=0,pauseFn=null;
 let posledniDrzel={A:null,B:null};
 let pen=null; // stav nájezdů
 let paused=false,charging=false,charge=0,stamina=100,cheer=0,lastShooter=null,shake=0,celebrate=null,celebrateTeam=0;
@@ -530,11 +532,155 @@ function penEnd(txt,gol){
 }
 // faul – rozhodčí Pandík píská nájezd pro tým 'team'
 function foul(team){
+  rozehravka=null;
   if(mode!=='match')return;
   mode='shootout';pen={round:1,max:1,turn:team,timer:13,done:false,foul:true};
   running=false;SFX.whistle();say('PÍÍÍP! 🐼 Faul! Nájezd pro '+(team==='A'?TEAMS[keyA].label:TEAMS[keyB].label)+'!');
   hlas('faul',3,true);
   pauseT=100;pauseFn=()=>{setupPen(team);running=true;};
+}
+
+/* ---------- tři třetiny ----------
+   Jako ve skutečném florbalu: tři třetiny a „čistý čas“ – hodiny stojí při
+   gólu, faulu, volném úderu i nájezdu. Tady je třetina dlouhá 1 minutu. */
+const DELKA_TRETINY=60;
+let tretina=1,prestavka=0;
+function konecTretiny(){
+  if(tretina<3){
+    running=false;charging=false;charge=0;kamaradCharging=false;
+    SFX.whistle();setTimeout(()=>SFX.whistle(),350);
+    say('Konec '+tretina+'. třetiny! 🔔');
+    prestavka=270;                       // 4,5 s přestávky
+    return;
+  }
+  if(scoreA===scoreB&&!SIT.zapnuto){startPens(true);return;}
+  endGame();
+}
+function prestavkaKrok(){
+  if(--prestavka>0)return;
+  tretina++;timeLeft=DELKA_TRETINY;dohravka=0;
+  resetPositions(1);ball.vx=0;ball.vy=0;     // každá třetina začíná vhazováním ve středu
+  running=true;SFX.whistle();say(tretina+'. třetina začíná! 🏑');
+}
+
+/* ---------- volný úder (rozehrávka) ----------
+   Podle pravidel IFF: rozehrává se z místa přestupku (u brankoviště se míček
+   posune dál), soupeři musí stát aspoň 3 metry od míčku, smí se rovnou
+   vystřelit na bránu a rozehrávající se míčku nedotkne dvakrát po sobě. */
+const ODSTUP=180;                             // 3 metry v pixelech
+let rozehravka=null;
+function mistoUderu(tym,x,y){
+  x=Math.max(rink.x+90,Math.min(rink.x+rink.w-90,x));
+  y=Math.max(rink.y+90,Math.min(rink.y+rink.h-90,y));
+  const brx=tym==='A'?rink.x+rink.w:rink.x;     // branka, na kterou se útočí
+  if(Math.abs(x-brx)<500&&Math.abs(y-CY)<430){  // moc blízko brankoviště – posunout dál
+    const dx=x-brx,dy=y-CY,d=Math.hypot(dx,dy)||1;
+    x=brx+dx/d*500;y=Math.max(rink.y+90,Math.min(rink.y+rink.h-90,CY+dy/d*500));
+  }
+  return [x,y];
+}
+function volnyUder(tym,fx,fy,faulovany){
+  const [x,y]=mistoUderu(tym,fx,fy);
+  let hrac=null;
+  if(tym==='A'&&!me.goalie&&me.team==='A'&&!SIT.zapnuto)hrac=faulovany&&!faulovany.goalie?faulovany:me;
+  else if(SIT.zapnuto&&SIT.jsemHost)hrac=tym==='A'?me:kamarad;
+  if(!hrac||hrac.team!==tym||hrac.goalie)
+    hrac=players.filter(p=>p.team===tym&&!p.goalie)
+      .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+  if(tym==='A'&&!SIT.zapnuto)me=hrac;
+  const brx=tym==='A'?GL_R:GL_L,d=Math.hypot(brx-x,CY-y)||1;
+  hrac.dx=(brx-x)/d;hrac.dy=(CY-y)/d;
+  rozehravka={tym,x,y,hrac,t:0,faze:'priprava'};
+  ball.owner=null;ball.x=x;ball.y=y;ball.vx=0;ball.vy=0;ball.free=0;trail.length=0;
+  charging=false;charge=0;kamaradCharging=false;kamaradCharge=0;
+  players.forEach(p=>{p.vx=0;p.vy=0;});
+  SFX.whistle();
+  say('PÍÍP! 🐼 Volný úder pro '+TEAMS[tym==='A'?keyA:keyB].label+'!');
+}
+function jeClovek(p){return p===me&&(!SIT.zapnuto?p.team==='A':true)||(SIT.zapnuto&&p===kamarad);}
+function posun(p,x,y,max){
+  const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);
+  const vx=d?dx/d*Math.min(max,d*0.12):0,vy=d?dy/d*Math.min(max,d*0.12):0;
+  p.vx+=(vx-p.vx)*0.25;p.vy+=(vy-p.vy)*0.25;
+  p.x+=p.vx;p.y+=p.vy;
+  const s=Math.hypot(p.vx,p.vy);
+  if(s>0.9){p.dx=p.vx/s;p.dy=p.vy/s;}
+  p.anim+=Math.min(0.25,s*0.06);clampRink(p);
+}
+function rozehravkaKrok(){
+  const r=rozehravka,h=r.hrac;
+  r.t++;if(msgT>0)msgT--;
+  if(r.faze==='priprava'){
+    // rozehrávající jde k míčku, soupeři odstupují, ostatní se rozestaví
+    posun(h,r.x-h.dx*(h.r+13),r.y-h.dy*(h.r+13),11);
+    for(const p of players){
+      if(p===h||p.goalie)continue;
+      let tx=p.x,ty=p.y;
+      const d=Math.hypot(p.x-r.x,p.y-r.y)||1,min=p.team===r.tym?110:ODSTUP+p.r+8;
+      if(d<min){tx=r.x+(p.x-r.x)/d*(min+20);ty=r.y+(p.y-r.y)/d*(min+20);
+        // u mantinelu by nešlo odstoupit rovně ven – půjde směrem do středu
+        if(tx<rink.x+30||tx>rink.x+rink.w-30||ty<rink.y+30||ty>rink.y+rink.h-30){
+          const a=Math.atan2(CY-r.y,FW/2-r.x)+((players.indexOf(p)%5)-2)*0.45;
+          tx=r.x+Math.cos(a)*(min+20);ty=r.y+Math.sin(a)*(min+20);}}
+      posun(p,tx,ty,8);
+    }
+    if(r.t>=80){
+      const brx=r.tym==='A'?GL_R:GL_L,d=Math.hypot(brx-r.x,CY-r.y)||1;
+      h.dx=(brx-r.x)/d;h.dy=(CY-r.y)/d;h.x=r.x-h.dx*(h.r+13);h.y=r.y-h.dy*(h.r+13);
+      h.vx=0;h.vy=0;h.cool=0;ball.owner=h;r.faze='uder';r.t=0;
+      SFX.whistle();
+      say(jeClovek(h)?'Rozehraj! MEZERNÍK = rána, N = přihrávka':h.name+' rozehrává…');
+    }
+    return;
+  }
+  // fáze úderu – hodiny stojí, dokud se míček nerozehraje
+  if(ball.owner!==h){                              // rozehráno!
+    h.cool=45;rozehravka=null;return;
+  }
+  if(jeClovek(h)){
+    let ax=0,ay=0;
+    if(h===me){
+      if(keys['arrowleft']||keys['a'])ax-=1;if(keys['arrowright']||keys['d'])ax+=1;
+      if(keys['arrowup']||keys['w'])ay-=1;if(keys['arrowdown']||keys['s'])ay+=1;
+      if(charging)charge=Math.min(1,charge+1/42);
+    }else{
+      if(bitJe(ciziKlavesy,0))ax-=1;if(bitJe(ciziKlavesy,1))ax+=1;
+      if(bitJe(ciziKlavesy,2))ay-=1;if(bitJe(ciziKlavesy,3))ay+=1;
+      if(kamaradCharging)kamaradCharge=Math.min(1,kamaradCharge+1/42);
+    }
+    const n=Math.hypot(ax,ay);
+    if(n>0){h.dx=ax/n;h.dy=ay/n;h.x=r.x-h.dx*(h.r+13);h.y=r.y-h.dy*(h.r+13);clampRink(h);}
+    if(r.t>420){pass(h);if(ball.owner===h)shoot(0.4,h);}        // po 7 s se rozehraje samo
+  }else if(r.t>50){
+    const brx=r.tym==='A'?GL_R:GL_L;
+    if(Math.abs(brx-r.x)<640&&Math.random()<0.6)vystrelBot(h,brx,DP(),24,0.5);
+    else{pass(h);if(ball.owner===h)vystrelBot(h,brx,DP(),20,0.3);}
+  }
+  ball.x=r.x;ball.y=r.y;ball.vx=0;ball.vy=0;
+}
+// kruh, kam soupeři nesmí, a šipka, kam míček poletí
+function kresliRozehravku(){
+  const r=rozehravka;if(!r)return;
+  ctx.save();
+  ctx.setLineDash([14,12]);ctx.lineWidth=4;ctx.strokeStyle='#ffffffcc';
+  ctx.beginPath();ctx.arc(r.x,r.y,ODSTUP,0,7);ctx.stroke();ctx.setLineDash([]);
+  const h=r.hrac;
+  if(r.faze==='uder'){
+    ctx.strokeStyle='#ffd84d';ctx.fillStyle='#ffd84d';ctx.lineWidth=6;
+    const x2=r.x+h.dx*95,y2=r.y+h.dy*95,a=Math.atan2(h.dy,h.dx);
+    ctx.beginPath();ctx.moveTo(r.x+h.dx*20,r.y+h.dy*20);ctx.lineTo(x2,y2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x2+Math.cos(a)*18,y2+Math.sin(a)*18);
+    ctx.lineTo(x2+Math.cos(a+2.4)*16,y2+Math.sin(a+2.4)*16);
+    ctx.lineTo(x2+Math.cos(a-2.4)*16,y2+Math.sin(a-2.4)*16);ctx.fill();
+  }
+  ctx.restore();
+}
+// opravdu tvrdý faul: faulovaný letí k zemi a jeho tým má nájezd
+function tvrdyFaul(tym,faulovany){
+  if(faulovany)faulovany.stumble=60;
+  shake=18;
+  foul(tym);
+  say('TVRDÝ FAUL! 🟥 Nájezd pro '+TEAMS[tym==='A'?keyA:keyB].label+'!');
 }
 
 // ---------- ovládání ----------
@@ -576,7 +722,9 @@ function shoot(power,who){
   const gy=CY+side*GOALH*(0.55+0.3*p)+(Math.random()-.5)*GOALH*(1.1-p*0.8);
   let dx=cilBranyX-who.x,dy=gy-who.y,d=Math.hypot(dx,dy)||1;
   let odpal=false;
-  if(d>820){
+  const volny=rozehravka&&rozehravka.hrac===who;
+  if(volny){dx=who.dx*400;dy=who.dy*400;d=400;}   // volný úder letí tam, kam míříš šipkami
+  else if(d>820){
     /* Z takové dálky se na bránu netrefíš – míček letí směrem, kterým se
        díváš. Dvě věci to dělaly nefér: (a) varování hned přebila hláška
        „pálí ze všech sil", takže ho dítě nikdy nevidělo, (b) když couvající
@@ -609,7 +757,8 @@ function pass(who){
     if(d>900)return;
     let free=999;
     players.forEach(o=>{if(o.team!==who.team)free=Math.min(free,Math.hypot(o.x-p.x,o.y-p.y));});
-    const sc=(attackR?p.x:-p.x)*0.5+free*1.2-d*0.35;
+    let sc=(attackR?p.x:-p.x)*0.5+free*1.2-d*0.35;
+    if(rozehravka&&jeClovek(who))sc=((p.x-who.x)*who.dx+(p.y-who.y)*who.dy)/(d||1)*1000-d*0.2;  // komu ukazuješ šipkou
     if(sc>bs){bs=sc;best=p;}
   });
   if(!best)return;
@@ -620,12 +769,18 @@ function pass(who){
 function poke(who){
   if(SIT.zapnuto&&!SIT.jsemHost)return;
   who=who||me;
-  if(!running||paused||who.cool>0)return;who.cool=10;
+  if(!running||paused||rozehravka||who.cool>0)return;who.cool=10;
   if(ball.owner&&ball.owner.team!==who.team&&Math.hypot(ball.owner.x-who.x,ball.owner.y-who.y)<90){
+    const obet=ball.owner,komu=obet.team;
+    if(mode==='match'&&dohravka<=0){
+      const los=Math.random();
+      if(los<0.05){tvrdyFaul(komu,obet);return;}                         // 5 % – opravdu tvrdý faul
+      if(los<0.25){volnyUder(komu,obet.x,obet.y,obet);// 20 % – volný úder soupeře
+        say('PÍÍP! 🐼 Seknutí do hole! Volný úder pro '+TEAMS[komu==='A'?keyA:keyB].label);return;}
+    }
     ball.owner=null;ball.free=20;
     ball.vx=(ball.x-who.x)*0.1+(Math.random()-.5)*4;ball.vy=(ball.y-who.y)*0.1+(Math.random()-.5)*4;
     SFX.steal();say('Vypíchnuto! 💪');hlas('bere',0);
-    if(mode==='match'&&Math.random()<0.05){foul(who.team==='A'?'B':'A');return;}  // viz stealCheck – nájezdů bylo moc
   }else if(!ball.owner&&Math.hypot(ball.x-who.x,ball.y-who.y)<105){ball.owner=who;ball.free=0;SFX.pass();if(!hlas('mic',0))say('Máš míček! ⚪');}
 }
 function stopIt(who){
@@ -677,7 +832,7 @@ function pickMe(){
 }
 function switchPlayer(){
   if(SIT.zapnuto)return;   // v multiplayeru máš vždycky jen jednoho svého hráče
-  if(!running||paused||mode!=='match')return;   // v pauze je zamčené všechno ostatní, ať i tohle
+  if(!running||paused||rozehravka||mode!=='match')return;   // v pauze je zamčené všechno ostatní, ať i tohle
   const n=nearestOf('A');
   if(!n||n===me)return;
   me=n;me.vx*=0.4;me.vy*=0.4;
@@ -722,7 +877,8 @@ function stealCheck(){
       ball.owner=t;o.cool=25;SFX.steal();
       say(t.name+' bere míček! 🥊');
       hlas('bere',0);
-      if(mode==='match'&&Math.random()<0.05)foul(o.team);   // 0.16 bylo moc: 36 faulů na 5 zápasů, třetina času byla přerušení
+      if(mode==='match'&&dohravka<=0){const los=Math.random();     // i boti faulují: 2 % tvrdě, 5 % volný úder
+        if(los<0.02)tvrdyFaul(o.team,o);else if(los<0.07)volnyUder(o.team,o.x,o.y,o);}
       return;
     }
   }
@@ -777,8 +933,10 @@ function vystrelBot(p,goalX,P,v,chytra){
 }
 function step(){
   if(oslava){oslavaKrok();return;}
+  if(prestavka>0){prestavkaKrok();return;}
   if(pauseT>0){if(--pauseT===0&&pauseFn){const f=pauseFn;pauseFn=null;f();}return;}
   if(!running)return;
+  if(rozehravka){rozehravkaKrok();return;}
   if(mode==='match'){
     /* Když čas došel zrovna ve chvíli, kdy míček letěl na bránu, dřív se ten
        snímek vůbec nedopočítal – míček zamrzl ve vzduchu a gól se ztratil
@@ -793,7 +951,7 @@ function step(){
       const klid = ball.owner || Math.hypot(ball.vx,ball.vy)<2.5;
       if(klid||dohravka>3){
         dohravka=0;
-        if(scoreA===scoreB&&!SIT.zapnuto){startPens(true);return;} endGame();return;
+        konecTretiny();return;
       }
     }
   }else{
@@ -878,6 +1036,7 @@ function step(){
   if(ball.owner)posledniDrzel[ball.owner.team]=ball.owner;
   if(ball.free>0)ball.free--;
   if(ball.owner)stealCheck();
+  if(rozehravka||pauseT>0)return;          // rozhodčí právě pískl
   if(ball.owner){
     const o=ball.owner;
     ball.x=o.x+o.dx*(o.r+13);ball.y=o.y+o.dy*(o.r+13);ball.vx=o.vx;ball.vy=o.vy;
@@ -937,64 +1096,101 @@ function step(){
   if(msgT>0)msgT--;
 }
 /* ---------- oslavy ----------
-   Po gólu střelec utíká kolem hřiště a spoluhráči ho honí, dokud ho
-   nedoženou. Pak se kolem něj shluknou a skáčou radostí. Po výhře je to
-   stejné, jen se honí brankář vítězného týmu. */
-let oslava=null;
+   Po gólu střelec utíká a spoluhráči ho honí, dokud ho nedoženou. Pak se
+   kolem něj shluknou a skáčou radostí. Po výhře se honí brankář vítěze.
+   Pokaždé utíká jinak. Všichni se pohybují plynule (rychlost se mění
+   postupně), aby se neškubali a neschovávali jeden za druhého. */
+let oslava=null,posledniStyl=-1;
+const STYLY=['kolo','cikcak','osmicka','mantinel','pirueta','vlnka'];
 function zacniOslavu(vudce,typ,konec){
-  const m=140,
-    rohy=[[rink.x+m,rink.y+m],[rink.x+rink.w-m,rink.y+m],
-          [rink.x+rink.w-m,rink.y+rink.h-m],[rink.x+m,rink.y+rink.h-m]];
-  let bod=0,nej=1e9;
-  rohy.forEach((r,i)=>{const d=Math.hypot(r[0]-vudce.x,r[1]-vudce.y);if(d<nej){nej=d;bod=i;}});
-  oslava={vudce,typ,konec,rohy,bod,faze:'honicka',t:0,
-          parta:players.filter(p=>p.team===vudce.team&&p!==vudce)};
+  let s;do{s=Math.floor(Math.random()*STYLY.length);}while(s===posledniStyl);
+  posledniStyl=s;
+  const smer=vudce.x<FW/2?1:-1;                         // vždycky od mantinelu do hřiště
+  const cx=Math.max(rink.x+420,Math.min(rink.x+rink.w-420,vudce.x+smer*380));
+  const cy=Math.max(rink.y+330,Math.min(rink.y+rink.h-330,vudce.y));
+  oslava={vudce,typ,konec,styl:STYLY[s],faze:'honicka',t:0,x0:vudce.x,y0:vudce.y,cx,cy,smer,
+          hx:smer,hy:0,kruh:null,parta:players.filter(p=>p.team===vudce.team&&p!==vudce)};
   running=false;pauseT=0;pauseFn=null;celebrate=null;
   ball.owner=null;ball.vx=0;ball.vy=0;trail.length=0;
   players.forEach(p=>{p.vx=0;p.vy=0;p.stumble=0;});
 }
-function oslavaBez(p,x,y,rychlost){
+// kam právě míří ten, koho honí
+function cilVudce(o){
+  const t=o.t;let x,y;
+  if(o.styl==='kolo'){const a=(o.smer>0?Math.PI:0)+o.smer*t*0.026;x=o.cx+Math.cos(a)*250;y=o.cy+Math.sin(a)*230;}
+  else if(o.styl==='cikcak'){const f=(t/80)%1,tri=f<0.5?f*4-1:3-f*4;x=o.x0+o.smer*t*4.4;y=o.cy+tri*220;}
+  else if(o.styl==='osmicka'){x=o.cx+o.smer*Math.sin(t*0.019)*330;y=o.cy+Math.sin(t*0.038)*190;}
+  else if(o.styl==='mantinel'){const kraj=o.y0<CY?rink.y+160:rink.y+rink.h-160;   // k divákům a podél nich
+    x=o.x0+o.smer*Math.max(60,t*5.2-150);y=kraj;}
+  else if(o.styl==='pirueta'){x=o.x0+o.smer*t*4;y=o.y0+(CY-o.y0)*Math.min(1,t/150);}
+  else{x=o.x0+o.smer*t*4.6;y=o.cy+Math.sin(t*0.065)*170;}
+  return [Math.max(rink.x+90,Math.min(rink.x+rink.w-90,x)),Math.max(rink.y+90,Math.min(rink.y+rink.h-90,y))];
+}
+// plynulý pohyb: rychlost se k cíli přibližuje postupně
+function oslavaBez(p,x,y,max,mek){
   const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);
-  if(d<3)return;
-  const v=Math.min(rychlost,d);
-  p.x+=dx/d*v;p.y+=dy/d*v;p.dx=dx/d;p.dy=dy/d;p.anim+=v*0.14;
-  clampRink(p);
+  const v=Math.min(max,d*0.1);
+  p.vx+=((d?dx/d*v:0)-p.vx)*mek;p.vy+=((d?dy/d*v:0)-p.vy)*mek;
+}
+function oslavaPohyb(p,divaSe){
+  p.x+=p.vx;p.y+=p.vy;clampRink(p);
+  const s=Math.hypot(p.vx,p.vy);
+  let tx=p.dx,ty=p.dy;
+  if(s>1.2){tx=p.vx/s;ty=p.vy/s;}
+  else if(divaSe){const d=Math.hypot(divaSe.x-p.x,divaSe.y-p.y)||1;tx=(divaSe.x-p.x)/d;ty=(divaSe.y-p.y)/d;}
+  p.dx+=(tx-p.dx)*0.18;p.dy+=(ty-p.dy)*0.18;      // otáčí se pozvolna, hůl neposkakuje
+  p.anim+=s>0.5?0.22:0.05;
 }
 function oslavaKrok(){
-  const o=oslava,v=o.vudce;
+  const o=oslava,v=o.vudce,q=o.parta;
   o.t++;cheer=Math.max(cheer,40);
   if(msgT>0)msgT--;
   if(o.faze==='honicka'){
-    const r=o.rohy[o.bod];
-    const utika=o.t<150;                 // nejdřív utíká naplno, pak se unaví a doženou ho
-    oslavaBez(v,r[0],r[1],utika?6:2.6);
-    if(Math.hypot(r[0]-v.x,r[1]-v.y)<20)o.bod=(o.bod+1)%o.rohy.length;
+    const dobiha=o.t>170;                       // vůdce se unaví a doženou ho
+    if(!dobiha){const c=cilVudce(o);oslavaBez(v,c[0],c[1],6.2,0.14);}
+    else{v.vx*=0.95;v.vy*=0.95;}
+    oslavaPohyb(v);
+    if(o.styl==='pirueta'&&!dobiha){v.dx=Math.cos(o.t*0.2);v.dy=Math.sin(o.t*0.2);}
+    const s=Math.hypot(v.vx,v.vy);
+    if(s>1){o.hx+=(v.vx/s-o.hx)*0.07;o.hy+=(v.vy/s-o.hy)*0.07;
+      const n=Math.hypot(o.hx,o.hy)||1;o.hx/=n;o.hy/=n;}
+    if(dobiha&&!o.kruh){                        // rozdělí si místa v kruhu, ať si nekříží cestu
+      const serazeni=[...q].sort((a,b)=>Math.atan2(a.y-v.y,a.x-v.x)-Math.atan2(b.y-v.y,b.x-v.x));
+      o.kruh=new Map(serazeni.map((p,i)=>[p,-Math.PI+(i+0.5)/serazeni.length*Math.PI*2]));
+    }
+    // každý má za vůdcem svoje místo: [o kolik pozadu, o kolik stranou]
+    const mista=[[90,-48],[100,52],[175,0],[185,-98],[190,100],[255,-40],[255,45]];
     let vsichni=true;
-    for(const p of o.parta){
-      const d=Math.hypot(v.x-p.x,v.y-p.y);
-      if(o.t<30){vsichni=false;continue;}   // náskok
-      if(d>(utika?140:62))oslavaBez(p,v.x,v.y,Math.min(11,6.2+d/300));
-      else p.anim+=0.5;
-      if(d>110)vsichni=false;
-    }
-    // ať se spoluhráči nenacpou jeden do druhého
-    const q=o.parta;
-    for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){
-      const a=q[i],b=q[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,min=a.r+b.r;
-      if(d<min){const f=(min-d)/2/d;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f;}
-    }
-    // chvilku se musí běžet i když stáli hned vedle; po 7 s je doženou tak jako tak
-    if((vsichni&&o.t>170)||o.t>420){
+    q.forEach((p,i)=>{
+      let tx,ty;
+      if(dobiha){const u=o.kruh.get(p);tx=v.x+Math.cos(u)*95;ty=v.y+Math.sin(u)*72;}
+      else{const [zpet,bok]=mista[i%mista.length];tx=v.x-o.hx*zpet-o.hy*bok;ty=v.y-o.hy*zpet+o.hx*bok;}
+      if(o.t<18){p.vx*=0.8;p.vy*=0.8;}          // krátký náskok
+      else oslavaBez(p,tx,ty,Math.min(11,4+(o.t-18)*0.12),0.1);
+      if(Math.hypot(v.x-p.x,v.y-p.y)>135)vsichni=false;
+    });
+    rozestupy(q.concat(v),v);
+    q.forEach(p=>oslavaPohyb(p,v));
+    if((dobiha&&vsichni&&o.t>200)||o.t>440){
       o.faze='radost';o.t=0;
-      confetti(v.x,v.y-40,90);SFX.goal();divaci();
+      confetti(v.x,v.y-40,70);SFX.goal();divaci();
     }
   }else{
-    o.parta.forEach((p,i)=>{
-      const u=i/o.parta.length*Math.PI*2+0.3;
-      oslavaBez(p,v.x+Math.cos(u)*72,v.y+Math.sin(u)*52,7);
-    });
-    if(o.t===50)confetti(v.x,v.y-60,60);
-    if(o.t>=130){const f=o.konec;oslava=null;cheer=0;f();}
+    v.vx*=0.85;v.vy*=0.85;oslavaPohyb(v);
+    q.forEach(p=>{const u=o.kruh?o.kruh.get(p):0;
+      oslavaBez(p,v.x+Math.cos(u)*88,v.y+Math.sin(u)*66,6,0.12);});
+    q.forEach(p=>oslavaPohyb(p,v));
+    if(o.t===55)confetti(v.x,v.y-60,45);
+    if(o.t>=125){const f=o.konec;oslava=null;cheer=0;players.forEach(p=>{p.vx=0;p.vy=0;});f();}
+  }
+}
+// jemně od sebe, ať nikdo nezmizí za kamarádem
+function rozestupy(l,vudce){
+  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){
+    const a=l[i],b=l[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,min=a.r+b.r+16;
+    if(d<min){const f=(min-d)/min*0.9;
+      if(a!==vudce){a.vx-=dx/d*f;a.vy-=dy/d*f;}
+      if(b!==vudce){b.vx+=dx/d*f;b.vy+=dy/d*f;}}
   }
 }
 function goal(team){
@@ -1023,13 +1219,14 @@ function goal(team){
   zacniOslavu(strelec,'gol',()=>{if(over)return;resetPositions(team==='A'?-1:1);running=true;});
 }
 function startPens(afterDraw){
+  rozehravka=null;prestavka=0;
   mode='shootout';pen={round:1,max:5,turn:'A',timer:13,done:false};
   if(afterDraw)hlas('rozstrel',6);
   running=false;pauseT=70;pauseFn=()=>{setupPen('A');running=true;};
 }
 function endGame(){
   hlas(scoreA>scoreB?'vyhra':scoreA<scoreB?'prohra':'remiza',7);
-  running=false;over=true;
+  running=false;over=true;rozehravka=null;prestavka=0;
   if(scoreA!==scoreB){
     // po nájezdech jsou na hřišti jen dva – na oslavu nastoupí celé týmy
     if(mode==='shootout'){makeTeams();stridacka=[];}
@@ -1227,9 +1424,14 @@ function hokejkaObr(){
   hokejkaCache=c;return c;
 }
 function drawPlush(p){
-  const slavi=(celebrate&&celebrate.p===p&&celebrate.t>0)||
-    (oslava&&!p.ref&&p.team===oslava.vudce.team&&(oslava.faze==='radost'||p===oslava.vudce));
-  const bob=slavi?Math.abs(Math.sin(T*0.35+p.anim))*(p.r*0.9):Math.sin(p.anim)*2.5,x=p.x,y=p.y+bob,R=p.r;
+  const slavi=celebrate&&celebrate.p===p&&celebrate.t>0;
+  const faze=oslava&&!p.ref&&p.team===oslava.vudce.team?oslava.faze:null,rytmus=(p.num||0)*1.3;
+  // poskakování řízené jen časem – dřív se přičítal i běh a postavička se škubala
+  const skok=faze==='radost'?-Math.abs(Math.sin(T*0.17+rytmus))*p.r*0.85
+    :faze==='honicka'?(p===oslava.vudce?-Math.abs(Math.sin(T*0.16))*p.r*0.4:Math.sin(T*0.2+rytmus)*2)
+    :slavi?-Math.abs(Math.sin(T*0.2))*p.r*0.7
+    :Math.sin(p.anim)*2.5;
+  const x=p.x,y=p.y+skok,R=p.r;
   const dark=shade(p.fur,-45),line=shade(p.fur,-95),pink='#ff9dbb';
   ctx.save();ctx.textAlign='center';ctx.lineJoin='round';
   if(p.stumble>0){
@@ -1441,15 +1643,25 @@ function drawHud(){
     ctx.fillStyle='#fff';ctx.font='bold 52px Verdana';
     ctx.fillText(skore,VW/2+s*135,66);
   });
-  let cas,popis,malo;
+  let cas,popis,malo,stoji=false;
   if(mode==='match'){
     const z=Math.ceil(timeLeft),ss=z%60;
-    cas=Math.floor(z/60)+':'+(ss<10?'0':'')+ss;popis='ZBÝVÁ DO KONCE';malo=timeLeft<=30;
+    cas=Math.floor(z/60)+':'+(ss<10?'0':'')+ss;popis=tretina+'. TŘETINA ZE 3';
+    malo=timeLeft<=(tretina===3?30:10);
+    // hodiny stojí při gólu, faulu, volném úderu i přestávce
+    stoji=!over&&(!running||!!rozehravka||prestavka>0);
   }else{cas=Math.max(0,Math.ceil(pen.timer))+' s';popis='NA NÁJEZD';malo=pen.timer<=4;}
   ctx.font='bold 13px Verdana';ctx.fillStyle='#ffd84d';ctx.fillText(popis,VW/2,28);
   ctx.font='bold 44px Verdana';
-  ctx.fillStyle=!malo?'#fff':(T%40<20?'#ff5a4d':'#ffd84d');     // posledních 30 s bliká
+  ctx.fillStyle=stoji?'#9fb0d8':!malo?'#fff':(T%40<20?'#ff5a4d':'#ffd84d');     // na konci bliká
   ctx.fillText(cas,VW/2,73);
+  if(stoji){ctx.font='bold 14px Verdana';ctx.fillStyle='#9fb0d8';ctx.fillText('⏸ ČAS STOJÍ',VW/2,104);}
+  if(prestavka>0){
+    ctx.fillStyle='#0b1029dd';roundRect(VW/2-300,VH/2-110,600,200,22);ctx.fill();
+    ctx.fillStyle='#ffd84d';ctx.font='bold 40px Verdana';ctx.fillText('PŘESTÁVKA',VW/2,VH/2-50);
+    ctx.fillStyle='#fff';ctx.font='bold 30px Verdana';ctx.fillText('po '+tretina+'. třetině je to '+scoreA+' : '+scoreB,VW/2,VH/2+2);
+    ctx.font='22px Verdana';ctx.fillStyle='#cfe0ff';ctx.fillText((tretina+1)+'. třetina za '+Math.ceil(prestavka/60)+' s',VW/2,VH/2+52);
+  }
   if(mode==='shootout'){
     ctx.font='bold 22px Verdana';ctx.fillStyle='#ffd84d';
     ctx.fillText('🎯 NÁJEZD '+pen.round+' – '+(pen.turn==='A'?'střílíš TY':'střílí soupeř'),VW/2,116);
@@ -1597,7 +1809,7 @@ SIT.kdyzPrijde=(z,od)=>{
   // kamarád (klient):
   if(z.t==='nastaveni'){
     keyA=z.keyA;keyB=z.keyB;diff=z.diff;
-    startCommon();mode='match';timeLeft=180;makeTeams();
+    startCommon();mode='match';timeLeft=DELKA_TRETINY;makeTeams();
     kamarad=players[7];me=kamarad;
     cam.x=Math.max(0,Math.min(FW-VW,me.x-VW/2));cam.y=Math.max(0,Math.min(FH-VH,me.y-VH/2));
     running=true;
@@ -1633,7 +1845,7 @@ document.getElementById('btnZaloz').onclick=async()=>{
     stavEl.textContent='📋 Kód pro kamaráda: '+kod+' — až se připojí, hra začne sama.';
     SIT.kdyzSePripoji=()=>{
       SIT.posli({t:'nastaveni',keyA,keyB,diff});
-      startCommon();mode='match';timeLeft=180;resetPositions(1);
+      startCommon();mode='match';timeLeft=DELKA_TRETINY;resetPositions(1);
       running=true;hlas('zacatek',4);
     };
   }catch(e){stavEl.textContent='Nepovedlo se: '+e.message;}
@@ -1689,6 +1901,8 @@ function loop(ted){
   if(!casPosledne)casPosledne=ted;
   let dt=(ted-casPosledne)/1000;casPosledne=ted;
   if(dt>0.25)dt=0.25;
+  // drobné kolísání monitoru (16 ms ± pár) nesmí střídat 0 a 2 kroky – to pak hra cuká
+  if(Math.abs(dt-KROK)<0.004)dt=KROK;
   zbytekCasu+=dt;
   let kroku=0;
   while(zbytekCasu>=KROK&&kroku<5){jedenKrok();zbytekCasu-=KROK;kroku++;}
@@ -1702,9 +1916,16 @@ function loop(ted){
   if(coachA)drawCoach(coachA);if(coachB)drawCoach(coachB);
   if(mode==='shootout')for(const p of stridacka){p.anim+=0.03;drawPlush(p);}   // hráči na střídačce
   /* Dvakrát players.filter() znamenalo dvě nová pole každý snímek. */
-  for(const p of players)if(p.team==='B')drawPlush(p);
-  if(referee)drawPlush(referee);
-  for(const p of players)if(p.team==='A')drawPlush(p);
+  kresliRozehravku();
+  if(oslava){        // slavící tým se kreslí navrch a odzadu dopředu, ať nikdo nemizí
+    for(const p of players)if(p.team!==oslava.vudce.team)drawPlush(p);
+    if(referee)drawPlush(referee);
+    players.filter(p=>p.team===oslava.vudce.team).sort((a,b)=>a.y-b.y).forEach(drawPlush);
+  }else{
+    for(const p of players)if(p.team==='B')drawPlush(p);
+    if(referee)drawPlush(referee);
+    for(const p of players)if(p.team==='A')drawPlush(p);
+  }
   drawEffects();drawBall();
   ctx.restore();
   drawHud();drawExtras();drawMinimap();
@@ -1761,10 +1982,11 @@ function startCommon(){
   scoreA=0;scoreB=0;over=false;paused=false;charging=false;charge=0;stamina=100;dohravka=0;
   stats={shots:0,saves:0,goals:{}};parts=[];trail=[];lastShooter=null;
   oslava=null;pauseT=0;pauseFn=null;posledniDrzel={A:null,B:null};
+  tretina=1;prestavka=0;rozehravka=null;timeLeft=DELKA_TRETINY;mouse=null;
   beep(660,0.08,'triangle',0.04);   // odemkne zvuk (potřebuje kliknutí)
 }
 document.getElementById('play').onclick=()=>{
-  startCommon();mode='match';timeLeft=180;resetPositions(1);running=true;hlas('zacatek',4);};
+  startCommon();mode='match';timeLeft=DELKA_TRETINY;resetPositions(1);running=true;hlas('zacatek',4);};
 document.getElementById('playPen').onclick=()=>{
   if(SIT.zapnuto){document.getElementById('mpStav').textContent='Nájezdy s kamarádem zatím neumíme – zahraj normální zápas.';return;}
   startCommon();makeTeams();startPens(false);say('Nájezdy! 5 pokusů pro každého 🎯');};
