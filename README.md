@@ -114,3 +114,9 @@ tlačítka **Založit hru** / **Připojit se**.
 - Volný úder podle pravidel IFF 2026 (506): z místa přestupku, mimo brankoviště, soupeři 3 m daleko, smí se střílet přímo na bránu.
 - Oslavy: 6 různých stylů běhu, plynulý pohyb.
 - Zatím bez výměny stran mezi třetinami.
+
+## Online a mobil (7. 12. 2026)
+- Každý hráč má svůj tým: kamarád posílá volbu `tym`, stejný tým se odmítne. Verze spojení `f2` (obě strany musí mít novou hru).
+- Stav 30×/s + zpráva `sestava`, když se změní hráči na hřišti; kamarád přehrává se zpožděním 100 ms a prokládá polohy.
+- Mobil: joystick a tlačítka (`#dotyk`) jen napodobují klávesy.
+- Omezení: svět počítá zakladatel – nesmí okno schovat. Bez TURN serveru nemusí spojení projít přes některá mobilní data / školní sítě. Samostatné nájezdy ve dvou nejsou.
