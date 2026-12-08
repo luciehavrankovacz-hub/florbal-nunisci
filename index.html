@@ -775,10 +775,11 @@ function posun(p,c){
   const dx=c[0]-p.x,dy=c[1]-p.y,d=Math.hypot(dx,dy);
   const v=Math.min(13,d*0.13);
   p.vx+=((d?dx/d*v:0)-p.vx)*0.3;p.vy+=((d?dy/d*v:0)-p.vy)*0.3;
-  if(d<1.5){p.x=c[0];p.y=c[1];p.vx=0;p.vy=0;return;}
+  const stoji=()=>{if(rozehravka&&p!==rozehravka.hrac)otoc(p,rozehravka.x-p.x,rozehravka.y-p.y,0.1);};
+  if(d<1.5){p.x=c[0];p.y=c[1];p.vx=0;p.vy=0;stoji();return;}
   p.x+=p.vx;p.y+=p.vy;
   const s=Math.hypot(p.vx,p.vy);
-  if(s>1.2){p.dx=p.vx/s;p.dy=p.vy/s;}
+  if(s>1.6)otoc(p,p.vx,p.vy,0.18);else stoji();
   p.anim+=Math.min(0.25,s*0.05);clampRink(p);
 }
 function rozehravkaKrok(){
@@ -1352,7 +1353,7 @@ function aiTarget(p){
   const mine=ball.owner&&ball.owner.team===p.team;
   const push=mine?(attackR?420:-420):(attackR?-160:160);
   return {x:Math.max(rink.x+120,Math.min(rink.x+rink.w-120,(p.hx+ball.x)/2+push)),
-          y:p.team==='B'?p.hy*P.wy+ball.y*(1-P.wy):(p.hy*1.4+ball.y)/2.4,sp};
+          y:p.team==='B'?p.hy*P.wy+ball.y*(1-P.wy):(p.hy*1.4+ball.y)/2.4,sp,misto:true};
 }
 // boti (i brankáři) se sami pokoušejí vypíchnout míček tomu, kdo ho drží – i tobě
 function stealCheck(){
@@ -1439,6 +1440,27 @@ function piskejTrest(vinik,komu,obet){
   say('⛔ TREST NA 20 s: '+vinik.name+'! Volný úder pro '+TEAMS[komu==='A'?keyA:keyB].label);
   hlas('trest',4,true);
 }
+/* ---------- natočení hráčů ----------
+   Dřív se hráč bleskově otočil po každém drobném pohybu. Když přešlapoval na
+   svém místě (nejvíc při přesilovce, kde je hodně místa), točil se sem a tam.
+   Teď se otáčí plynule: kdo běží, kouká kam běží, kdo stojí, kouká na míček. */
+function otoc(p,tx,ty,rychlost){
+  if(!tx&&!ty)return;
+  const a=Math.atan2(p.dy,p.dx),d=Math.atan2(ty,tx)-a;
+  const n=a+Math.max(-rychlost,Math.min(rychlost,Math.atan2(Math.sin(d),Math.cos(d))));
+  p.dx=Math.cos(n);p.dy=Math.sin(n);
+}
+function natocHrace(p){
+  const s=Math.hypot(p.vx,p.vy);
+  if(p===me||p===kamarad){if(s>0.4)otoc(p,p.vx,p.vy,0.3);return;}       // tvůj hráč: kam jdeš
+  if(p.goalie){
+    if(ball.owner===p)otoc(p,p.team==='A'?1:-1,0,0.15);else otoc(p,ball.x-p.x,ball.y-p.y,0.1);
+    return;
+  }
+  if(p.bezi?s<1.0:s>2.0)p.bezi=!p.bezi;         // dvě různé meze, ať nepřeskakuje sem a tam
+  if(p.bezi||ball.owner===p){if(s>0.4)otoc(p,p.vx,p.vy,0.16);}
+  else otoc(p,ball.x-p.x,ball.y-p.y,0.08);
+}
 function step(){
   if(zaznam){zaznamKrok();return;}
   if(oslava){oslavaKrok();return;}
@@ -1512,12 +1534,14 @@ function step(){
     }else{
       const t=aiTarget(p),dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy)||1;
       const acc=p.goalie?(p.team==='B'?DP().gkAcc:2.2):(p.team==='B'?DP().acc:0.62);   // brankář reaguje bleskově
-      if(d>8){p.vx+=dx/d*acc;p.vy+=dy/d*acc;}
-      const s=Math.hypot(p.vx,p.vy),mx=t.sp*unava(p);if(s>mx){p.vx*=mx/s;p.vy*=mx/s;}
+      // na své místo hráč dobrzdí a zůstane stát, místo aby ho pořád přebíhal
+      if(t.misto&&d<16){p.vx*=0.75;p.vy*=0.75;}
+      else if(d>8){p.vx+=dx/d*acc;p.vy+=dy/d*acc;}
+      const s=Math.hypot(p.vx,p.vy),mx=(t.misto?Math.min(t.sp,d*0.09):t.sp)*unava(p);if(s>mx){p.vx*=mx/s;p.vy*=mx/s;}
     }
     p.vx*=0.9;p.vy*=0.9;p.x+=p.vx;p.y+=p.vy;
     const s=Math.hypot(p.vx,p.vy);
-    if(s>0.4){p.dx=p.vx/s;p.dy=p.vy/s;}
+    natocHrace(p);
     if(p.goalie){
       const gx=p.team==='A'?rink.x+65:rink.x+rink.w-65;
       p.x=Math.max(gx-45,Math.min(gx+45,p.x));
@@ -1531,7 +1555,7 @@ function step(){
     if(d>40){r.vx+=dx/d*0.45;r.vy+=dy/d*0.45;}
     const s0=Math.hypot(r.vx,r.vy),mx=3.2;if(s0>mx){r.vx*=mx/s0;r.vy*=mx/s0;}
     r.vx*=0.9;r.vy*=0.9;r.x+=r.vx;r.y+=r.vy;
-    const s=Math.hypot(r.vx,r.vy);if(s>0.4){r.dx=r.vx/s;r.dy=r.vy/s;}
+    const s=Math.hypot(r.vx,r.vy);if(s>1)otoc(r,r.vx,r.vy,0.12);else otoc(r,ball.x-r.x,ball.y-r.y,0.06);
     clampRink(r);r.anim+=s*0.14;
   }
   for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
@@ -2198,7 +2222,10 @@ function drawPlush(p){
   if(!p.ref&&!p.goalie&&!p.nahr&&!p.lavice&&!(faze==='pohar')){
     const a=Math.atan2(p.dy,p.dx);
     ctx.save();ctx.translate(x,y+9);ctx.rotate(a);
-    if(Math.cos(a)<0)ctx.scale(1,-1);           // čepel ať je pořád dole u země
+    // čepel ať je pořád dole u země; okolo svislé polohy se nepřeklápí sem a tam
+    const c=Math.cos(a);
+    if(p.zrc===undefined||Math.abs(c)>0.2)p.zrc=c<0;
+    if(p.zrc)ctx.scale(1,-1);
     ctx.drawImage(hokejkaObr(),-44,-17.6,105.6,35.2);
     ctx.restore();
   }

@@ -138,3 +138,8 @@ tlačítka **Založit hru** / **Připojit se**.
 - **Trest 20 s:** tlačítko V 3 % (nájezd 5 %), soupeřův bot 5 % (nájezd 10 %), ostatní boti 1 % (nájezd 2 %). Končí dřív po gólu v přesilovce; nejvýš 2 na tým.
 - **Střídání:** kádr 10 plyšáků, kondice; boti se střídají sami, svůj hráč klávesou **C** (mobil tlačítko STŘÍDEJ), sám až pod 6.
 - Verze spojení `f5` (obě strany musí mít novou hru).
+
+## Oprava: hráči se divně otáčeli (8. 12. 2026)
+- Hráč se dřív bleskově natočil po každém drobném pohybu a na svém místě přešlapoval sem a tam.
+- Teď se otáčí plynule (`otoc` / `natocHrace`): kdo běží, kouká kam běží, kdo stojí, kouká na míček. Bot na svém místě dobrzdí a zůstane stát. Hokejka se už u svislé polohy nepřeklápí sem a tam.
+- Platilo to pro celou hru, nejen pro přesilovku. Verze spojení zůstává `f5`.
