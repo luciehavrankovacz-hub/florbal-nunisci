@@ -143,3 +143,12 @@ tlačítka **Založit hru** / **Připojit se**.
 - Hráč se dřív bleskově natočil po každém drobném pohybu a na svém místě přešlapoval sem a tam.
 - Teď se otáčí plynule (`otoc` / `natocHrace`): kdo běží, kouká kam běží, kdo stojí, kouká na míček. Bot na svém místě dobrzdí a zůstane stát. Hokejka se už u svislé polohy nepřeklápí sem a tam.
 - Platilo to pro celou hru, nejen pro přesilovku. Verze spojení zůstává `f5`.
+
+## Mistrovství světa (8. 12. 2026)
+- Tlačítko **🌍 MISTROVSTVÍ SVĚTA**: výběr týmu a obtížnosti (Lehké = soupeři lehcí/střední, Normální = i těžcí, Těžké = i legendy). Náhodný los do skupin A/B po 4.
+- Skupina: 3 zápasy, body 3 / 2 (výhra na nájezdy) / 1 / 0. Druhá skupina se ukáže až po dohrání té tvojí. Play-off křížem: A1–B4, B2–A3, B1–A4, A2–B3, pak semifinále a finále (o 3. místo se nehraje).
+- Zápasy botů se „odehrají“ losem, těžší obtížnost vyhrává výrazně častěji (`odehrajBoty`, 82 / 94 / 98 %).
+- Třetiny 30 s, finále 1 min, remíza = nájezdy.
+- **Ukládání** (`localStorage` `florbalMS`): tlačítko 💾 i uprostřed zápasu, průběžně každých 1,5 s a při zavření stránky. Po návratu odpočet 3 s. Ukládá se jen v tomto prohlížeči.
+- **Mega oslava** po finále (~45 s, jde přeskočit): stupně, obří pohár, předávání všem, čestné kolečko, medaile a fotka (`megaKrok`, `kresliPoharMS`). Když ve finále nehraješ, pustíš ji tlačítkem OSLAVA MISTRŮ.
+- Nové hlášky `ms…` v `komentator.js`. Verze spojení zůstává `f5`.
