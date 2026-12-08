@@ -130,3 +130,11 @@ tlačítka **Založit hru** / **Připojit se**.
 - Jména náhradníků jsou v `NAHRADNICI` (vymyšlená, dají se přepsat).
 - Rozhodující gól po siréně nebo v rozstřelu jde rovnou do oslavy vítězů.
 - Verze spojení `f4` (obě strany musí mít novou hru).
+
+## Statistiky, záznam, šampionát, tresty a střídání (8. 12. 2026)
+- **Statistiky po zápase:** ocenění (hvězda zápasu, střelec, nahrávač, brankář…), porovnání týmů, průběh gólů, tabulka hráčů. `dataStatistik()` / `ukazStatistiky()`; kamarádovi online se posílají se zprávou `konec`.
+- **Zpomalený záznam gólu:** po oslavě, přeskočí se Enterem / klikem (`prehrajZaznam`).
+- **Šampionát:** čtvrtfinále–semifinále–finále, třetiny 30 s (`delkaTretiny`), ostatní zápasy losem. Remíza = rozstřel, po 17 kolech los. Jen proti botům; po obnovení stránky se rozehraný šampionát ztratí.
+- **Trest 20 s:** tlačítko V 3 % (nájezd 5 %), soupeřův bot 5 % (nájezd 10 %), ostatní boti 1 % (nájezd 2 %). Končí dřív po gólu v přesilovce; nejvýš 2 na tým.
+- **Střídání:** kádr 10 plyšáků, kondice; boti se střídají sami, svůj hráč klávesou **C** (mobil tlačítko STŘÍDEJ), sám až pod 6.
+- Verze spojení `f5` (obě strany musí mít novou hru).
