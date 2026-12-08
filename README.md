@@ -122,3 +122,11 @@ tlačítka **Založit hru** / **Připojit se**.
 - Omezení: svět počítá zakladatel – nesmí okno schovat. Bez TURN serveru nemusí spojení projít přes některá mobilní data / školní sítě. Samostatné nájezdy ve dvou nejsou.
 - Rozehrávka: klikne se (ťukne) na cíl – `rozehrajNa(x,y)`; blízko brány = střela, jinak přihrávka a spoluhráč si pro ni doběhne. Kamarád posílá zprávu `klik`.
 - Soupeřův bot při braní míčku (proti botům): 10 % nájezd, 40 % volný úder (přání z 7. 12.). Tvoji spoluhráči a boti ve hře s kamarádem: 2 % / 5 %.
+
+## Legendární oslavy (8. 12. 2026)
+- Gól na vyrovnání nebo na vedení o jeden (`jeLegendarni`) = velká oslava (~10 s): přiběhne trenér a 4 náhradníci, vyhazování střelce se saltem, kolotoč, ohňostroj, reflektory, nadpis. Ostatní góly jako dřív.
+- Výhra (~15 s): totéž s víc hody, zlatým deštěm, pohárem a týmovou fotkou.
+- Jde přeskočit: Enter / klik / ťuknutí (po 1 s; u hry s kamarádem jen zakladatel).
+- Jména náhradníků jsou v `NAHRADNICI` (vymyšlená, dají se přepsat).
+- Rozhodující gól po siréně nebo v rozstřelu jde rovnou do oslavy vítězů.
+- Verze spojení `f4` (obě strany musí mít novou hru).
