@@ -175,3 +175,12 @@ Nové tlačítko **Trénink** v menu, tři disciplíny, u každé rekord a medai
 
 Trénink má vlastní krok i kreslení (`mode='trenink'`, funkce `treninkKrok`), do zápasů nezasahuje.
 Rekordy jsou v `localStorage` pod klíčem `florbalTrenink`.
+
+## 🥉 Zápas o bronz a stupně vítězů
+
+- V **mistrovství světa** i v **šampionátu** hrají poražení ze semifinále o 3. místo (třetiny 30 s).
+- Když turnaj skončí, po oslavě se ukážou **stupně vítězů**: bronz, stříbro a nakonec zlato s pohárem.
+  Z okna turnaje se dají pustit znovu tlačítkem „🏅 Stupně vítězů“.
+- Bronzová medaile se ukládá do Síně slávy.
+
+Dřív uložené rozehrané mistrovství funguje dál (zápas o bronz se v něm doplní sám).
