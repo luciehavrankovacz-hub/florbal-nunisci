@@ -152,3 +152,13 @@ tlačítka **Založit hru** / **Připojit se**.
 - **Ukládání** (`localStorage` `florbalMS`): tlačítko 💾 i uprostřed zápasu, průběžně každých 1,5 s a při zavření stránky. Po návratu odpočet 3 s. Ukládá se jen v tomto prohlížeči.
 - **Mega oslava** po finále (~45 s, jde přeskočit): stupně, obří pohár, předávání všem, čestné kolečko, medaile a fotka (`megaKrok`, `kresliPoharMS`). Když ve finále nehraješ, pustíš ji tlačítkem OSLAVA MISTRŮ.
 - Nové hlášky `ms…` v `komentator.js`. Verze spojení zůstává `f5`.
+
+## 🏛️ Síň slávy
+
+V menu je nové tlačítko **Síň slávy** – vitrína se vším, co jsi vyhrál:
+
+- 🌍 pohár mistrů světa, 🏆 pohár ze šampionátu, 🥈 stříbrná medaile za prohrané finále
+- u každého je, **za jaký tým**, **na jaké obtížnosti**, výsledek finále a datum
+- poháry vyhrané dřív se ukážou taky (jen bez podrobností)
+
+Ukládá se do prohlížeče (`localStorage` klíč `florbalSin`).
