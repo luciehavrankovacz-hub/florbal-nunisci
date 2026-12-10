@@ -162,3 +162,16 @@ V menu je nové tlačítko **Síň slávy** – vitrína se vším, co jsi vyhr�
 - poháry vyhrané dřív se ukážou taky (jen bez podrobností)
 
 Ukládá se do prohlížeče (`localStorage` klíč `florbalSin`).
+
+## 💪 Trénink
+
+Nové tlačítko **Trénink** v menu, tři disciplíny, u každé rekord a medaile:
+
+| Disciplína | O co jde | 🥉 / 🥈 / 🥇 |
+|---|---|---|
+| 🎯 Střelba na terče | šipka jezdí po bráně, vystřel, když míří na terč (30 s, zlatý terč za 3) | 12 / 24 / 36 bodů |
+| 🚧 Slalom s míčkem | proběhni 7 branek z kuželů a dej gól, sražený kužel = +1 s | do 25 / 19 / 15,5 s |
+| 🧤 Chytání v bráně | střely jsou čím dál tvrdší, po 3. gólu konec | 5 / 12 / 20 zákroků |
+
+Trénink má vlastní krok i kreslení (`mode='trenink'`, funkce `treninkKrok`), do zápasů nezasahuje.
+Rekordy jsou v `localStorage` pod klíčem `florbalTrenink`.
