@@ -254,6 +254,7 @@
             <button class="dbtn on" data-d="1">😺 Střední</button>
             <button class="dbtn" data-d="2">🐺 Těžký</button>
             <button class="dbtn" data-d="3">😈 Legenda</button>
+            <button class="dbtn" data-d="4">💀 Extrémní</button>
           </div>
           <p id="vyhryInfo" style="margin:6px 0 0;font-size:13px;color:#ffd84d"></p>
         </div>
@@ -356,7 +357,7 @@ const GL_L=rink.x+14, GL_R=rink.x+rink.w-14;
 const cam={x:0,y:0};
 
 let diff=1,running=false,over=false,mode='match';
-/* ---------- síla botů (0 Lehký, 1 Střední, 2 Těžký, 3 Legenda) ----------
+/* ---------- síla botů (0 Lehký, 1 Střední, 2 Těžký, 3 Legenda, 4 Extrémní) ----------
    spd/acc   rychlost a rozběh polních hráčů soupeře
    dosah     z jaké dálky bot střílí, sance = šance střelit v každém snímku
    chytra    jak často míří do rohu, který brankář zrovna nehlídá (počítá i s jeho pohybem)
@@ -369,11 +370,12 @@ const DIFFP=[
  {n:'Lehký',e:'🐣',rohy:50,spd:3.0,acc:0.50,dosah:540,sance:0.040,chyba:95,chytra:0,   v0:17,v1:21,silnaP:0.2,prihrava:0.003,pod:0.005,kradeni:0.012,rKrad:58,tlak:1,wy:0.58,gkSp:8.0, gkAcc:1.8,gkChyt:0.38,najDosah:500,najChytra:0.4},
  {n:'Střední',e:'😺',rohy:62,spd:3.8,acc:0.60,dosah:520,sance:0.050,chyba:70,chytra:0.3,v0:20,v1:25,silnaP:0.4,prihrava:0.004,pod:0.012,kradeni:0.022,rKrad:62,tlak:1,wy:0.50,gkSp:9.5, gkAcc:2.2,gkChyt:0.46,najDosah:430,najChytra:0.8},
  {n:'Těžký',e:'🐺',rohy:80,spd:4.7,acc:0.74,dosah:430,sance:0.080,chyba:35,chytra:0.8, v0:24,v1:28,silnaP:0.7,prihrava:0.005,pod:0.022,kradeni:0.036,rKrad:68,tlak:2,wy:0.32,gkSp:11.0,gkAcc:2.7,gkChyt:0.56,najDosah:390,najChytra:1},
- {n:'Legenda',e:'😈',rohy:105,spd:5.6,acc:0.85,dosah:400,sance:0.160,chyba:10,chytra:1,   v0:27,v1:29,silnaP:1.0,prihrava:0.006,pod:0.030,kradeni:0.050,rKrad:72,tlak:2,wy:0.22,gkSp:12.5,gkAcc:3.1,gkChyt:0.64,najDosah:300,najChytra:0.85}
+ {n:'Legenda',e:'😈',rohy:105,spd:5.6,acc:0.85,dosah:400,sance:0.160,chyba:10,chytra:1,   v0:27,v1:29,silnaP:1.0,prihrava:0.006,pod:0.030,kradeni:0.050,rKrad:72,tlak:2,wy:0.22,gkSp:12.5,gkAcc:3.1,gkChyt:0.64,najDosah:300,najChytra:0.85},
+ {n:'Extrémní',e:'💀',rohy:112,spd:6.7,acc:1.12,dosah:470,sance:0.320,chyba:3, chytra:1,   v0:30,v1:33,silnaP:1.0,prihrava:0.009,pod:0.050,kradeni:0.080,rKrad:80,tlak:3,wy:0.15,gkSp:14.5,gkAcc:3.9,gkChyt:0.76,najDosah:300,najChytra:0.95}
 ];
 const DP=()=>DIFFP[diff]||DIFFP[1];
-let vyhryObt=[0,0,0,0];
-try{const v=JSON.parse(localStorage.getItem('florbalVyhryObt')||'[]');if(Array.isArray(v))vyhryObt=[0,1,2,3].map(i=>+v[i]||0);}catch(e){}
+let vyhryObt=DIFFP.map(()=>0);
+try{const v=JSON.parse(localStorage.getItem('florbalVyhryObt')||'[]');if(Array.isArray(v))vyhryObt=DIFFP.map((d,i)=>+v[i]||0);}catch(e){}
 let msg="",msgT=0,timeLeft=60,scoreA=0,scoreB=0,T=0,pauseT=0,pauseFn=null;
 let posledniDrzel={A:null,B:null};
 let pen=null; // stav nájezdů
@@ -3490,7 +3492,8 @@ const MS_KLIC='florbalMS';
 const MS_OBTIZNOSTI=[
   {n:'Lehké', e:'🐣',sily:[0,1],    popis:'soupeři jsou lehcí a střední'},
   {n:'Normální',e:'😺',sily:[0,1,2],popis:'lehcí, střední i těžcí'},
-  {n:'Těžké', e:'😈',sily:[0,1,2,3],popis:'lehcí, střední, těžcí i legendy'}];
+  {n:'Těžké', e:'😈',sily:[0,1,2,3],popis:'lehcí, střední, těžcí i legendy'},
+  {n:'Legendární',e:'👑',sily:[0,1,2,3,4],popis:'lehcí, střední, těžcí, legendy i extrémní'}];
 const MS_PLAYOFF=['ČTVRTFINÁLE','SEMIFINÁLE','FINÁLE'],MS_FAZE=['ctvrt','semi','finale'];
 let ms=null,msZapas=null,msUkazat=false,msTitulu=0,msCasUlozeni=0;
 const msVolba={tym:null,obt:1};
@@ -3520,12 +3523,12 @@ function novyMS(tym,obt){
   ulozMS();
 }
 // zápas dvou botů: kdo má těžší obtížnost, ten většinou vyhraje
-const MS_SANCE=[0.5,0.82,0.94,0.98];
+const MS_SANCE=[0.5,0.82,0.94,0.98,0.99];      // podle toho, o kolik stupňů je jeden silnější
 function odehrajBoty(z){
   const sa=ms.sila[z.a],sb=ms.sila[z.b],r=Math.abs(sa-sb);
   const silnejsi=Math.random()<MS_SANCE[r];
   const vyhraA=(sa>=sb)===silnejsi;
-  const najezdy=Math.random()<[0.25,0.12,0.04,0][r];
+  const najezdy=Math.random()<[0.25,0.12,0.04,0,0][r];
   const porazeny=Math.floor(Math.random()*(r>1&&silnejsi?2:3));
   const rozdil=najezdy?1:1+Math.floor(Math.random()*(silnejsi?2+r:2));
   z.sa=vyhraA?porazeny+rozdil:porazeny;z.sb=vyhraA?porazeny:porazeny+rozdil;

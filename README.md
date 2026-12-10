@@ -184,3 +184,8 @@ Rekordy jsou v `localStorage` pod klíčem `florbalTrenink`.
 - Bronzová medaile se ukládá do Síně slávy.
 
 Dřív uložené rozehrané mistrovství funguje dál (zápas o bronz se v něm doplní sám).
+
+## 💀 Extrémní bot a Legendární mistrovství
+
+- Nová síla bota **Extrémní**: rychlejší, přesnější, víc krade míček a má nejlepšího brankáře.
+- V mistrovství světa nová obtížnost **👑 Legendární**: soupeři jsou lehcí, střední, těžcí, legendy i extrémní.
