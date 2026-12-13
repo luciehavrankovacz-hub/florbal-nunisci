@@ -233,6 +233,19 @@
   #tVyp{right:28px;bottom:108px;width:62px;height:62px;background:#2fa8e0}
   #tSprint{right:104px;bottom:86px;width:58px;height:58px;background:#8a63d2}
   #tPrep{right:12px;bottom:180px;width:50px;height:50px;background:#e08a1e;font-size:9px}
+  #tSuper{right:78px;bottom:180px;width:54px;height:54px;background:#d9480f;font-size:24px}
+  body.trenink #bSuper,body.trenink #tSuper{display:none}
+  #oknoHvezda{z-index:8}
+  #hvezdaPlatno{display:block;margin:0 auto;width:min(600px,94vw,calc((100vh - 260px)*1.57))}
+  #hvezdaJmeno{font-size:28px;margin:4px 0;color:#ffd84d}#hvezdaJmeno small{font-size:16px;color:#fff;display:block}
+  #hvezdaCisla{font-size:16px;margin:6px 0 10px}#hvezdaCisla i{color:#aebbe0}
+  .pridatP{display:inline-block;cursor:pointer;font-size:17px;padding:11px 22px;background:#1f8a4c;border-color:#7dff9a}
+  .pisnicky{display:flex;flex-direction:column;gap:8px;align-items:center;margin:10px 0}
+  .pisen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#141b3d;border:2px solid #ffffff22;border-radius:12px;padding:8px 14px;color:#fff}
+  .pisen input{width:62px;font:14px Verdana;padding:3px;border-radius:6px;border:0}
+  .pisenTymy{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:0 auto 14px}
+  .pisenTymy label{display:flex;flex-direction:column;gap:5px;width:205px;background:#141b3d;border:3px solid;border-radius:12px;padding:8px;color:#fff}
+  .pisenTymy select{font:13px Verdana;padding:5px;border-radius:6px;max-width:100%}
   @media (max-height:520px){ #menuObal{zoom:.62} }
   @media (orientation:portrait){
     body.dotyk.hraje #otoc{display:flex;position:fixed;left:0;right:0;top:0;justify-content:center;z-index:4;
@@ -250,6 +263,7 @@
     <button class="btn b2" id="bPoke">VYPÍCHNOUT MÍČEK<span class="key">V</span></button>
     <button class="btn b3" id="bPass">NAHRÁT<span class="key">N</span></button>
     <button class="btn b4" id="bStop">STOP<span class="key">B</span></button>
+    <button class="btn" id="bSuper" style="background:#d9480f">⚡ SUPERSTŘELA<span class="key">F</span></button>
     <button class="btn" id="bSwitch" style="background:#e08a1e">PŘEPNOUT HRÁČE<span class="key">Z</span></button>
     <button class="btn" id="bStrid" style="background:#2a9d8f">STŘÍDAT<span class="key">C</span></button>
     <button class="btn" id="bMute" style="background:#5a6472">🔊 ZVUK<span class="key">M</span></button>
@@ -310,6 +324,7 @@
         <button class="dbtn" id="btnTren">💪 TRÉNINK</button>
         <button class="dbtn" id="btnSin">🏛️ Síň slávy</button>
         <button class="dbtn" id="btnHraci">👕 Hráči</button>
+        <button class="dbtn" id="btnGolovka">🎵 Gólová písnička</button>
         <button class="dbtn" id="btnStat" style="display:none">📊 Statistiky zápasu</button>
         <button class="dbtn" id="btnHlas">🎙️ Vyzkoušet komentátora</button>
       </div>
@@ -331,6 +346,8 @@
            🧤 Když tvůj <b>brankář chytí</b> míček, klikni, kam ho má hodit.<br>
            💪 <b>Trénink:</b> střelba na terče, slalom s míčkem a chytání v bráně. U každého se pamatuje rekord.<br>
            🎯 Když máš <b>nájezd</b>, vybereš si, kdo ho pojede (rozhodující nájezdy po remíze ne).<br>
+           ⚡ <b>Superstřela:</b> přihrávkami a zákroky se nabíjí ukazatel pod tvým týmem. Plný = <b>F</b> (kapitánova je nejsilnější).<br>
+           🎵 <b>Gólová písnička:</b> po gólu hraje písnička týmu od refrénu, vlastní mp3 si přidáš v menu.<br>
            👕 <b>Hráči:</b> soupisky všech týmů a tabulka gólů a asistencí za celou dobu, brankáři mají vlastní (zákroky, úspěšnost).<br>
            🏛️ <b>Síň slávy:</b> vitrína se všemi poháry a stříbrnými medailemi, které vyhraješ.<br>
            🌍 <b>Mistrovství světa:</b> dvě skupiny po 4 týmech, pak play-off. Třetiny 30 s (finále 1 minuta), remíza = nájezdy. Kdykoli ho můžeš <b>💾 uložit a ukončit</b> – i uprostřed zápasu.<br>
@@ -350,6 +367,7 @@
   <button class="tl" id="tSprint" data-k="shift">SPRINT</button>
   <button class="tl" id="tPrep" data-k="z">PŘEPNI</button>
   <button class="tl" id="tStrid" data-k="c">STŘÍDEJ</button>
+  <button class="tl" id="tSuper" data-k="f">⚡</button>
 </div>
 <div class="okno" id="statistiky"></div>
 <div class="okno" id="oknoTurnaje"></div>
@@ -357,6 +375,8 @@
 <div class="okno" id="oknoSlavy"></div>
 <div class="okno" id="oknoHraci"></div>
 <div class="okno" id="oknoVyber"></div>
+<div class="okno" id="oknoGolovky"></div>
+<div class="okno" id="oknoHvezda"><div class="obal"><h2>⭐ HRÁČ ZÁPASU ⭐</h2><canvas id="hvezdaPlatno" width="600" height="380"></canvas><h3 id="hvezdaJmeno"></h3><p id="hvezdaCisla"></p><button class="big" id="hvezdaDal">Pokračovat</button></div></div>
 <div class="okno" id="oknoTren"></div>
 <div class="okno" id="oknoPodium"><div class="obal"><h2 id="podiumNadpis"></h2><canvas id="podiumPlatno" width="1000" height="500"></canvas><p id="podiumText"></p><button class="big" id="podiumDal">Pokračovat</button></div></div>
 <script src="komentator.js"></script>
@@ -572,6 +592,8 @@ const SFX={
   // pokřik celé party: „HEJ!“ (sbor hlasů a dupnutí)
   hej(s){[[150,0],[196,8],[233,16],[300,12]].forEach(([f,k])=>setTimeout(()=>beep(f,0.3,'sawtooth',0.045*(s||1),30),k));
     beep(90,0.2,'sine',0.18*(s||1),-40);},
+  superRana(){beep(90,0.5,'sawtooth',0.14,-40);beep(1400,0.35,'square',0.06,-1100);setTimeout(()=>beep(60,0.4,'sine',0.2,-20),60);},
+  nabito(){[660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,0.12,'triangle',0.07),i*80));},
   whistle(){beep(2100,0.15,'square',0.05,-300);setTimeout(()=>beep(2400,0.2,'square',0.05,-600),130);},
   goal(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.24,'triangle',0.07),i*110));},
   shot(p){beep(280+240*(p||0.5),0.1,'sawtooth',0.05,-140);},
@@ -672,7 +694,7 @@ function shade(hex,amt){
 }
 function resetPositions(dir){
   prihravkaNa=null;
-  pripravKadry(false);vystridejUnavene();odchazejici=[];nahravka=[];minulyDrzitel=null;drzeli=[];
+  pripravKadry(false);vystridejUnavene();odchazejici=[];ball.super=null;nahravka=[];minulyDrzitel=null;drzeli=[];
   ball.strela=null;ball.prih=null;
   makeTeams();
   /* makeTeams() staví celé pole players ZNOVA (nové objekty) – kamarádův
@@ -1330,6 +1352,7 @@ function zapisStrelu(who,v){
   if(!who.m){ball.strela=null;return;}
   who.m.s.strely++;who.m.s.rana=Math.max(who.m.s.rana,v*3.6);        // 60 px = 1 metr, 60 snímků = 1 s
   ball.strela={tym:who.team,m:who.m,x:who.x,y:who.y};
+  if(v<34)nabij(who.team,8);                      // superstřela sama se nenabíjí
 }
 function zapisPrihravku(who){
   ball.strela=null;
@@ -1344,7 +1367,7 @@ function sledujMicek(){
   if(o===minulyDrzitel)return;
   minulyDrzitel=o;
   if(!o.m)return;
-  if(ball.prih&&ball.prih.tym===o.team&&ball.prih.m!==o.m)ball.prih.m.s.prihOk++;
+  if(ball.prih&&ball.prih.tym===o.team&&ball.prih.m!==o.m){ball.prih.m.s.prihOk++;nabij(o.team,22);}
   ball.prih=null;
   if(!o.goalie)ball.strela=null;
   const posl=drzeli[drzeli.length-1];
@@ -1534,9 +1557,10 @@ addEventListener('keydown',e=>{
   keys[k]=true;
   if(tren){treninkKlavesa(k,e);return;}
   if(k==='v')poke();if(k==='n')pass();if(k==='b')stopIt();if(k==='z')switchPlayer();
+  if(k==='f'&&!e.repeat)superStrela();
   if(k==='c'&&!e.repeat)stridejSe();
   if(k==='m')prepniZvuk();
-  if(k==='enter'&&(zavriPodium()||zavriStatistiky()||preskocPrestavku()||preskocOslavu()||preskocZaznam()))e.preventDefault();
+  if(k==='enter'&&(zavriHvezdu()||zavriPodium()||zavriStatistiky()||preskocPrestavku()||preskocOslavu()||preskocZaznam()))e.preventDefault();
   if((k==='p'||k==='escape')&&!SIT.zapnuto){paused=!paused;say(paused?'PAUZA ⏸ (P = zpět)':'Hraje se! ▶');}
 });
 addEventListener('keyup',e=>{
@@ -1565,6 +1589,7 @@ bShoot.onclick=()=>shoot(0.55);bPoke.onclick=poke;bPass.onclick=pass;bStop.oncli
 bMute.onclick=prepniZvuk;
 bSwitch.onclick=()=>switchPlayer();
 bStrid.onclick=()=>stridejSe();
+document.getElementById('bSuper').onclick=()=>superStrela();
 
 function shoot(power,who){
   /* Klient sám nic nepočítá – jen pošle hostiteli, které klávesy drží.
@@ -1656,7 +1681,7 @@ function poke(who){
       if(los<0.28){faul();volnyUder(komu,obet.x,obet.y,obet);// 20 % – volný úder soupeře
         say('PÍÍP! 🐼 Seknutí do hole! Volný úder pro '+TEAMS[komu==='A'?keyA:keyB].label);return;}
     }
-    if(who.m)who.m.s.vypich++;ball.prih=null;ball.strela=null;
+    if(who.m)who.m.s.vypich++;ball.prih=null;ball.strela=null;nabij(who.team,12);
     ball.owner=null;ball.free=20;
     ball.vx=(ball.x-who.x)*0.1+(Math.random()-.5)*4;ball.vy=(ball.y-who.y)*0.1+(Math.random()-.5)*4;
     SFX.steal();say('Vypíchnuto! 💪');hlas('bere',0);
@@ -1783,7 +1808,7 @@ function stealCheck(){
           say('PÍÍP! 🐼 Faul od '+t.name+'! Volný úder pro '+TEAMS[o.team==='A'?keyA:keyB].label);return;}
       }
       ball.owner=t;o.cool=25;SFX.steal();
-      if(t.m)t.m.s.vypich++;ball.prih=null;ball.strela=null;
+      if(t.m)t.m.s.vypich++;ball.prih=null;ball.strela=null;nabij(t.team,12);
       say(t.name+' bere míček! 🥊');
       hlas('bere',0);
       return;
@@ -2003,6 +2028,8 @@ function step(){
     const o=ball.owner;
     ball.x=o.x+o.dx*(o.r+13);ball.y=o.y+o.dy*(o.r+13);ball.vx=o.vx;ball.vy=o.vy;
     if(o!==me&&o!==kamarad&&!o.goalie)botAction(o);
+    // silnější bot svou superstřelu taky použije
+    if(o.team==='B'&&!SIT.zapnuto&&diff>=2&&superMetr.B>=100&&Math.abs(o.x-GL_L)<900&&Math.random()<0.04)superStrela(o);
     if(o.goalie){
       if(mode==='shootout'){penEnd(pen.turn==='A'?'Brankář to chytil! 🧤':'Tvůj brankář chytá! 🧤🎉');return;}
       // tvůj brankář: ty vybereš, kam to hodí (ne když už dobíhá konec třetiny)
@@ -2031,6 +2058,10 @@ function step(){
       for(const p of players){
         const d=Math.hypot(p.x-ball.x,p.y-ball.y);
         if(p.goalie&&d<p.r+14&&p.saveCd===0){          // ZÁKROK BRANKÁŘE
+          if(ball.super&&ball.super.tym!==p.team){
+            if(ball.super.projde){p.saveCd=25;p.stumble=40;shake=14;continue;}   // superstřela brankáře smete
+            ball.super=null;                                                     // tentokrát ji chytil
+          }
           /* POZOR: tenhle blok se dřív spouštěl KAŽDÝ SNÍMEK, co byl míček
              u brankáře – naměřeno 50 579 „zákroků" na 13 střel. Pokaždé
              přitom nastavil míčku ochrannou lhůtu (`ball.free`), takže ho
@@ -2038,7 +2069,7 @@ function step(){
              se pořád dokola a zápasy končily 0:0. Proto tu je `saveCd`. */
           p.saveCd=14;
           if(p.team==='A')stats.saves++;
-          if(ball.strela&&ball.strela.tym!==p.team){ball.strela.m.s.branka++;if(p.m)p.m.s.zakroky++;ball.strela=null;if(mode==='match'||pen.foul)zapocitejBrankare(p.team,'z');}
+          if(ball.strela&&ball.strela.tym!==p.team){ball.strela.m.s.branka++;if(p.m)p.m.s.zakroky++;ball.strela=null;nabij(p.team,25);if(mode==='match'||pen.foul)zapocitejBrankare(p.team,'z');}
           SFX.save();
           if(ball.free===0&&Math.random()<(p.team==='B'?DP().gkChyt:0.46)){        // brankáři (tví i botovi) chytají spolehlivěji
             ball.owner=p;hlas('zakrok',2);
@@ -2058,12 +2089,12 @@ function step(){
           }
           hit=true;break;
         }
-        if(!p.goalie&&p.cool===0&&ball.free===0&&d<p.r+20){ball.owner=p;hit=true;break;}
+        if(!p.goalie&&p.cool===0&&ball.free===0&&!ball.super&&d<p.r+20){ball.owner=p;hit=true;break;}
       }
       if(hit)break;
     }
     if(ended)return;
-    ball.vx*=0.974;ball.vy*=0.974;   // driv se usadi, at si ho nekdo vezme
+    if(!ball.super){ball.vx*=0.974;ball.vy*=0.974;}   // driv se usadi, at si ho nekdo vezme
   }
   if(msgT>0)msgT--;
 }
@@ -2605,6 +2636,9 @@ function goal(team){
   if(team==='A')scoreA++;else scoreB++;
   if(SIT.zapnuto&&SIT.jsemHost)SIT.posli({t:'gol',team,x:Math.round(ball.x),y:Math.round(ball.y)});
   SFX.whistle();setTimeout(()=>SFX.goal(),260);
+  const supergol=!!ball.super&&ball.super.tym===team;ball.super=null;
+  if(supergol){confetti(ball.x,ball.y,140);setTimeout(()=>say('⚡🔥 SUPERGÓL! 🔥⚡'),60);}
+  zahrajGolovku(team);
   cheer=150;confetti(ball.x,ball.y,team==='A'?90:35);shake=team==='A'?16:8;
   posledniZabery=zaberyGolu();
   const presilovka=zapisGol(team);
@@ -2701,8 +2735,10 @@ function dokoncetEndGame(){
   if(turnaj&&turnaj.hraje){zapisVysledekTurnaje();if(turnaj.konec)stupne=podiumLigy();}
   if(msZapas){diff=msZapas.puvodniDiff;msZapas=null;msUkazat=true;nastavVolbyMenu();obnovMS();
     if(ms&&ms.faze==='konec')stupne=podiumMS();}
-  if(stupne)ukazPodium(stupne,()=>ukazStatistiky(data));
-  else ukazStatistiky(data);
+  // nejdřív hráč zápasu, potom (po turnaji) stupně vítězů a nakonec statistiky
+  const dal=()=>{if(stupne)ukazPodium(stupne,()=>ukazStatistiky(data));else ukazStatistiky(data);};
+  const nej=(mode==='match'||poNajezdech)&&hracZapasu();
+  if(nej)ukazHvezdu(nej,dal);else dal();
 }
 
 // ---------- kreslení ----------
@@ -3007,7 +3043,7 @@ function drawPlush(p){
   if(faze==='hazeni'&&p===oslava.vudce&&oslava.otoc){ctx.translate(x,y);ctx.rotate(-oslava.otoc);ctx.translate(-x,-y);}
   ctx.fillStyle='#fff';ctx.font='bold 13px Verdana';ctx.strokeStyle='#000a';ctx.lineWidth=4;
   const nm=p.ref?'🐼 rozhodčí':(p.num===7?'(C) '+p.name:p.name);
-  ctx.strokeText(nm,x,y+R+20);ctx.fillText(nm,x,y+R+20);
+  if(!p.bezStitku){ctx.strokeText(nm,x,y+R+20);ctx.fillText(nm,x,y+R+20);}
   // unavený hráč má nad hlavou ubývající kondici
   if(p.en!==undefined&&p.en<45&&!p.goalie&&!p.lavice&&!oslava){
     ctx.fillStyle='#000a';ctx.fillRect(x-19,y-R-17,38,7);
@@ -3152,6 +3188,7 @@ function drawHud(){
     ctx.fillText('🎯 NÁJEZD '+pen.round+' – '+(pen.turn==='A'?'střílíš TY':'střílí soupeř'),VW/2,116);
   }
   kresliTrestyHud();
+  kresliSuperMetr();
   // odpočet po návratu k uloženému zápasu
   if(msZapas&&!running&&!oslava&&!zaznam&&!prestavka&&pauseT>0&&pauseT<=180&&mode==='match'&&T-msZapas.od<200){
     ctx.font='900 120px Verdana';ctx.lineWidth=12;ctx.strokeStyle='#000b';ctx.fillStyle='#ffd84d';
@@ -3165,7 +3202,7 @@ function drawHud(){
   ctx.textAlign='left';ctx.font='bold 17px Verdana';ctx.fillStyle='#ffd84d';
   ctx.fillText('OVLÁDÁNÍ',bx+14,by+24);
   ctx.font='15px Verdana';ctx.fillStyle='#dce6ff';
-  ['šipky / W A S D = pohyb','MEZERNÍK (drž) = nabít střelu','V = vypíchnout míček','N = nahrát',
+  ['šipky / W A S D = pohyb','MEZERNÍK (drž) = nabít střelu','V = vypíchnout  •  F = ⚡ superstřela','N = nahrát',
    'B = stop, SHIFT = sprint','Z = přepnout hráče','C = střídat (unavený hráč)','P nebo ESC = pauza']
    .forEach((s,i)=>ctx.fillText(s,bx+14,by+50+i*22));
   }
@@ -3241,8 +3278,10 @@ function jedenKrok(){
   /* Kamarád (klient) svět nepočítá vůbec – jen plynule přehrává obrázky
      stavu, které mu posílá hostitel (viz prehravejStav níž). */
   const jsemKlient=SIT.zapnuto&&!SIT.jsemHost;
+  if(hraje){if(paused){if(!hraje.a.paused)hraje.a.pause();}else{if(hraje.a.paused&&hraje.a.currentTime>0){const q=hraje.a.play();if(q&&q.catch)q.catch(()=>{});}golovkaKrok();}}
   if(!paused){
     if(!jsemKlient)step();else if(zaznam)zaznamKrok();
+    superKrok();
     nahravej();odchazejiciKrok();
   }
   if(!jsemKlient){
@@ -3510,6 +3549,7 @@ function loop(ted){
   document.body.classList.toggle('mp',!!SIT.zapnuto);
   if(menuEl.style.display!=='none')kresliNahled();
   if(podium)kresliPodium();
+  if(hvezda)kresliHvezdu();
 
   ctx.clearRect(0,0,VW,VH);
   bUlozit.style.display=msZapas&&!msZapas.hotovo&&menuEl.style.display==='none'?'block':'none';
@@ -3616,6 +3656,7 @@ function startCommon(){
   oslava=null;pauseT=0;pauseFn=null;posledniDrzel={A:null,B:null};
   tretina=1;prestavka=0;rozehravka=null;timeLeft=delkaTretiny;mouse=null;prihravkaNa=null;miri=null;
   porada=null;buly=false;kartaVylouceni=null;pockejPrepnout=0;
+  superMetr={A:0,B:0};ball.super=null;stopGolovku();hvezda=null;oknoHvezda.style.display='none';oknoGolovky.style.display='none';
   beep(660,0.08,'triangle',0.04);   // odemkne zvuk (potřebuje kliknutí)
 }
 /* ---------- obrazovka se statistikami ---------- */
@@ -3657,8 +3698,7 @@ function dataStatistik(){
     const x=seznam.filter(h=>body(h)>0).sort((a,b)=>body(b)-body(a))[0];
     if(x)oceneni.push([ikona,nazev,x.m.jmeno+' ('+x.m.num+')',x.t,text(x)]);
   };
-  const body=h=>h.s.goly*10+h.s.asist*6+h.s.zakroky*2.5+h.s.vypich+h.s.branka+h.s.prihOk*0.3-h.s.fauly
-    +(h.t===vitez&&(h.s.cas>0||h.s.strely>0)?3:0);
+  const body=h=>bodyZaZapas(h,vitez);                // stejné jako pro hráče zápasu
   cena('⭐','Hvězda zápasu',vsichni,body,h=>h.s.goly+' g + '+h.s.asist+' a'+(h.m.goalie?', '+h.s.zakroky+' zákroků':''));
   cena('🥅','Nejlepší střelec',vsichni,h=>h.s.goly*100+h.s.branka*(h.s.goly>0?1:0),h=>h.s.goly+(h.s.goly===1?' gól':h.s.goly<5?' góly':' gólů'));
   cena('🎯','Nejlepší nahrávač',vsichni,h=>h.s.asist*100+h.s.prihOk,h=>h.s.asist+' na gól, '+h.s.prihOk+' povedených');
@@ -3973,6 +4013,7 @@ function snimekZapasu(){
   const kdo=p=>players.indexOf(p);
   return JSON.parse(JSON.stringify({tretina,timeLeft,scoreA,scoreB,dohravka,mode,pen:mode==='shootout'?pen:null,poNajezdech,
     kadr,naHristi,tresty,ts,goloviny,stats,stamina,lastShooter,
+    superS:{A:superMetr.A,B:superMetr.B},
     rozeh:rozehravka?{tym:rozehravka.tym,x:rozehravka.x,y:rozehravka.y,brankar:!!rozehravka.brankar}:null,
     mic:{x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy,free:ball.free,drzi:kdo(ball.owner)},me:kdo(me),
     hraci:players.map(p=>({t:p.team,n:p.num,x:p.x,y:p.y,vx:p.vx,vy:p.vy,dx:p.dx,dy:p.dy}))}));
@@ -3987,6 +4028,7 @@ function obnovZapas(s){
   s.hraci.forEach(h=>{const p=najdi(h);if(p){p.x=h.x;p.y=h.y;p.vx=h.vx;p.vy=h.vy;p.dx=h.dx;p.dy=h.dy;}});
   if(s.mode==='match')me=najdi(s.hraci[s.me])||me;
   Object.assign(ball,{x:s.mic.x,y:s.mic.y,vx:s.mic.vx,vy:s.mic.vy,free:s.mic.free,owner:najdi(s.hraci[s.mic.drzi])||null});
+  if(s.superS)superMetr={A:s.superS.A||0,B:s.superS.B||0};
   if(s.rozeh&&s.mode==='match'){
     if(s.rozeh.brankar)brankarHod(players.find(p=>p.goalie&&p.team===s.rozeh.tym));
     else{ts[s.rozeh.tym].volne--;volnyUder(s.rozeh.tym,s.rozeh.x,s.rozeh.y);}
@@ -4016,7 +4058,7 @@ function ulozAUkonciMS(){
   if(!msZapas||msZapas.hotovo)return;
   paused=false;
   const zapas=msZapas;
-  dotahniHru();
+  dotahniHru();stopGolovku();
   const dohrano=zapas.hotovo;
   if(!dohrano){ms.rozehrany=snimekZapasu();}
   zavriVyber();
@@ -4287,14 +4329,14 @@ const hlavicka=sloupce=>'<tr><th>místo</th><th class="vlevo">hráč</th><th cla
 function tabulkaHracu(){
   const l=poradiHracu(),nic=l.every(h=>!h.b);
   return (nic?'<p class="hPozn">Zatím nikdo nedal gól. Odehraj zápas a tabulka se začne plnit! 🏑</p>':'')
-    +'<table class="hTab">'+hlavicka(['góly','asistence','body'])
-    +l.map(h=>radekStat(h,h.b>0)+'<td>'+h.g+'</td><td>'+h.a+'</td><td><b>'+h.b+'</b></td></tr>').join('')+'</table>';
+    +'<table class="hTab">'+hlavicka(['góly','asistence','body','⭐ hráč zápasu'])
+    +l.map(h=>radekStat(h,h.b>0)+'<td>'+h.g+'</td><td>'+h.a+'</td><td><b>'+h.b+'</b></td><td>'+(hvezdyHracu[h.tym+':'+h.id]||0)+'</td></tr>').join('')+'</table>';
 }
 function tabulkaBrankaru(){
   const l=poradiBrankaru(),nic=l.every(h=>h.usp<0);
   return (nic?'<p class="hPozn">Brankáři ještě nechytali. Odehraj zápas! 🧤</p>':'')
-    +'<table class="hTab">'+hlavicka(['zápasy','zákroky','dostal gólů','úspěšnost','čistá konta','asistence'])
-    +l.map(h=>radekStat(h,h.usp>=0)+'<td>'+h.zap+'</td><td>'+h.zak+'</td><td>'+h.ink+'</td><td><b>'+procenta(h.usp)+'</b></td><td>'+h.konta+'</td><td>'+h.a+'</td></tr>').join('')+'</table>';
+    +'<table class="hTab">'+hlavicka(['zápasy','zákroky','dostal gólů','úspěšnost','čistá konta','asistence','⭐'])
+    +l.map(h=>radekStat(h,h.usp>=0)+'<td>'+h.zap+'</td><td>'+h.zak+'</td><td>'+h.ink+'</td><td><b>'+procenta(h.usp)+'</b></td><td>'+h.konta+'</td><td>'+h.a+'</td><td>'+(hvezdyHracu[h.tym+':'+h.id]||0)+'</td></tr>').join('')+'</table>';
 }
 function soupiskyHracu(){
   const l=vsichniHraci(),br=vsichniBrankari();
@@ -4370,6 +4412,243 @@ function vyberKlavesa(k){
   if(k==='enter')vybratStrelce(vyber.vychozi);
   else if(/^[1-9]$/.test(k)&&vyber.ids[+k-1]!==undefined)vybratStrelce(vyber.ids[+k-1]);
 }
+
+/* ---------- gólová písnička ----------
+   Po gólu začne písnička týmu, který skóroval, od refrénu a hraje dál (i po
+   rozehrání, jen tišeji). Vlastní mp3 si přidáš v okně „Gólová písnička“
+   (zůstávají jen v tomhle prohlížeči). */
+const oknoGolovky=document.getElementById('oknoGolovky');
+const GOLOVKA_DOBA=25*60,GOLOVKA_HLAS=0.65,GOLOVKA_TISE=0.35;
+// písnička ležící ve složce vedle hry (refrén začíná na 37. vteřině)
+let pisnicky=[],golovkyTymu={},golovkyOd={},hraje=null;
+try{golovkyTymu=JSON.parse(localStorage.getItem('florbalGolovky')||'{}')||{};golovkyOd=JSON.parse(localStorage.getItem('florbalGolovkyOd')||'{}')||{};}catch(e){}
+const ulozGolovky=()=>{try{localStorage.setItem('florbalGolovky',JSON.stringify(golovkyTymu));localStorage.setItem('florbalGolovkyOd',JSON.stringify(golovkyOd));}catch(e){}};
+(()=>{
+  const p={id:'techno',nazev:'Technoblade Never Dies',url:'pisnicky/technoblade.mp3',od:37};
+  const a=new Audio();a.preload='metadata';
+  a.addEventListener('loadedmetadata',()=>{pisnicky.unshift(p);if(oknoGolovky.style.display==='block')ukazGolovky();});
+  a.src=p.url;                                   // když tam soubor není (web), v nabídce nebude
+})();
+function databaze(){
+  return new Promise((ano,ne)=>{
+    const r=indexedDB.open('florbalNunisku',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('pisnicky',{keyPath:'id'});
+    r.onsuccess=()=>ano(r.result);r.onerror=()=>ne(r.error);
+  });
+}
+const naSklade=(rezim,prace)=>databaze().then(db=>new Promise((ano,ne)=>{
+  const t=db.transaction('pisnicky',rezim),v=prace(t.objectStore('pisnicky'));
+  t.oncomplete=()=>{db.close();ano(v&&v.result);};t.onerror=()=>{db.close();ne(t.error);};
+}));
+function zaradPisnicku(z){pisnicky.push({id:z.id,nazev:z.nazev,url:URL.createObjectURL(z.soubor),od:z.od||0,vlastni:true});}
+/* Refrén bývá nejhlasitější a nejnabitější část: najde se nejsilnějších 15 sekund
+   (mimo úvod) a začne se tam, kde hlasitost nejvíc poskočí. Dá se ručně opravit. */
+function najdiRefren(vzorky,rate){
+  const krok=Math.floor(rate/2),sila=[];
+  for(let i=0;i+krok<=vzorky.length;i+=krok){let s=0;for(let j=i;j<i+krok;j+=8)s+=vzorky[j]*vzorky[j];sila.push(Math.sqrt(s*8/krok));}
+  const okno=30,od=20;                                     // okna po půl vteřině: 15 s, úvod 10 s
+  if(sila.length<od+okno)return 0;
+  const prumer=(a,n)=>sila.slice(a,a+n).reduce((x,y)=>x+y,0)/n;
+  let nej=od,nb=-1;
+  for(let a=od;a+okno<=sila.length;a++){const b=prumer(a,okno);if(b>nb*1.03){nb=b;nej=a;}}     // při shodě ten dřívější
+  let start=nej,skok=-1e9;
+  for(let a=Math.max(4,nej-10);a<=Math.min(sila.length-4,nej+10);a++){const r=prumer(a,4)-prumer(a-4,4);if(r>skok){skok=r;start=a;}}
+  return Math.round(start/2);
+}
+async function refrenSouboru(soubor){
+  try{
+    const ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050);
+    const b=await ac.decodeAudioData(await soubor.arrayBuffer());
+    return najdiRefren(b.getChannelData(0),b.sampleRate);
+  }catch(e){return 0;}
+}
+try{naSklade('readonly',s=>s.getAll()).then(l=>(l||[]).forEach(zaradPisnicku)).catch(()=>{});}catch(e){}
+function pisnickaTymu(klic){
+  const id=golovkyTymu[klic]===undefined?'techno':golovkyTymu[klic];
+  return pisnicky.find(p=>p.id===id)||null;
+}
+const odKdy=p=>golovkyOd[p.id]===undefined?p.od:golovkyOd[p.id];
+function pustPisnicku(p,doba){
+  stopGolovku();
+  const a=new Audio(p.url);a.volume=GOLOVKA_HLAS;
+  a.addEventListener('loadedmetadata',()=>{if(odKdy(p)<a.duration)a.currentTime=odKdy(p);});
+  const pl=a.play();if(pl&&pl.catch)pl.catch(()=>{});
+  hraje={a,zbyva:doba,id:p.id};
+}
+function zahrajGolovku(team){
+  if(ticho)return;
+  const p=pisnickaTymu(klicTymu(team));
+  if(p)pustPisnicku(p,GOLOVKA_DOBA);
+}
+function stopGolovku(mekce){
+  if(!hraje)return;
+  if(mekce){hraje.zbyva=Math.min(hraje.zbyva,50);return;}       // ztiší se a skončí
+  hraje.a.pause();hraje=null;
+}
+function golovkaKrok(){
+  if(!hraje)return;
+  if(ticho){stopGolovku();return;}
+  // za hry hraje tišeji, ať je slyšet hru; na konci se plynule ztratí
+  const chci=running&&!oslava&&!zaznam&&!prestavka&&menuEl.style.display==='none'?GOLOVKA_TISE:GOLOVKA_HLAS;
+  hraje.hlas=(hraje.hlas===undefined?GOLOVKA_HLAS:hraje.hlas)+(chci-(hraje.hlas===undefined?GOLOVKA_HLAS:hraje.hlas))*0.04;
+  hraje.a.volume=Math.max(0,Math.min(1,hraje.hlas*Math.min(1,--hraje.zbyva/90)));
+  if(hraje.zbyva<=0)stopGolovku();
+}
+async function pridejPisnicku(soubor){
+  if(!soubor)return;
+  if(!/^audio\//.test(soubor.type)&&!/\.(mp3|wav|m4a|ogg)$/i.test(soubor.name)){alert('To není písnička. Vyber soubor mp3.');return;}
+  const z={id:'v'+Date.now(),nazev:soubor.name.replace(/\.[^.]+$/,''),soubor,od:await refrenSouboru(soubor)};
+  try{await naSklade('readwrite',s=>s.put(z));}
+  catch(e){alert('Písničku se nepodařilo uložit, po zavření hry zmizí.');}
+  zaradPisnicku(z);
+  golovkyTymu[keyA]=z.id;ulozGolovky();           // nová písnička hned patří tvému týmu
+  ukazGolovky();
+}
+async function smazPisnicku(id){
+  const p=pisnicky.find(x=>x.id===id);
+  if(!p||!p.vlastni||!confirm('Smazat „'+p.nazev+'“ ze hry?'))return;
+  if(hraje&&hraje.id===id)stopGolovku();
+  pisnicky=pisnicky.filter(x=>x!==p);
+  Object.keys(golovkyTymu).forEach(k=>{if(golovkyTymu[k]===id)delete golovkyTymu[k];});ulozGolovky();
+  try{await naSklade('readwrite',s=>s.delete(id));}catch(e){}
+  ukazGolovky();
+}
+function ukazGolovky(){
+  const volby=vybrana=>'<option value=""'+(vybrana?'':' selected')+'>bez písničky</option>'
+    +pisnicky.map(p=>'<option value="'+p.id+'"'+(p===vybrana?' selected':'')+'>'+esc(p.nazev)+'</option>').join('');
+  oknoGolovky.innerHTML='<div class="obal"><h2>🎵 GÓLOVÁ PÍSNIČKA</h2><p>Po gólu začne písnička týmu, který skóroval, od refrénu a hraje dál.</p>'
+    +'<label class="dbtn pridatP">➕ Přidat mp3 z počítače<input type="file" id="pisenSoubor" accept="audio/*" hidden></label>'
+    +'<p class="hPozn">Písničku ze Suno stáhneš tak: na suno.com u písničky klikni na ⋯ → Download → MP3 Audio a pak ji sem přidej.</p>'
+    +'<div class="pisnicky">'+(pisnicky.length?pisnicky.map(p=>'<div class="pisen"><b>🎵 '+esc(p.nazev)+'</b><label>refrén od <input type="number" min="0" max="900" value="'+odKdy(p)+'" data-od="'+p.id+'"> s</label>'
+      +'<button class="dbtn" data-hraj="'+p.id+'">▶ Poslechnout</button><button class="dbtn" data-stop="1">⏹</button>'
+      +(p.vlastni?'<button class="dbtn" data-smaz="'+p.id+'">🗑️</button>':'')+'</div>').join(''):'<p>Zatím tu žádná písnička není. Přidej ji tlačítkem nahoře.</p>')+'</div>'
+    +'<h3>Která písnička patří kterému týmu</h3><div class="pisenTymy">'+Object.keys(TEAMS).map(k=>'<label style="border-color:'+TEAMS[k].jersey+'"><span>'+jmenoTymu(k)+'</span><select data-tym="'+k+'">'+volby(pisnickaTymu(k))+'</select></label>').join('')+'</div>'
+    +'<button class="big" id="pisenZpet">Zpět do menu</button></div>';
+  oknoGolovky.style.display='block';
+  document.getElementById('pisenSoubor').onchange=e=>pridejPisnicku(e.target.files[0]);
+  oknoGolovky.querySelectorAll('[data-hraj]').forEach(b=>b.onclick=()=>pustPisnicku(pisnicky.find(p=>p.id===b.dataset.hraj),GOLOVKA_DOBA));
+  oknoGolovky.querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>stopGolovku());
+  oknoGolovky.querySelectorAll('[data-smaz]').forEach(b=>b.onclick=()=>smazPisnicku(b.dataset.smaz));
+  oknoGolovky.querySelectorAll('[data-od]').forEach(i=>i.onchange=()=>{golovkyOd[i.dataset.od]=Math.max(0,+i.value||0);ulozGolovky();});
+  oknoGolovky.querySelectorAll('[data-tym]').forEach(s=>s.onchange=()=>{golovkyTymu[s.dataset.tym]=s.value;ulozGolovky();});
+  naKlik('pisenZpet',()=>{stopGolovku();oknoGolovky.style.display='none';});
+}
+document.getElementById('btnGolovka').onclick=()=>{ukazGolovky();oknoGolovky.scrollTop=0;};
+
+/* ---------- superstřela ----------
+   Ukazatel se nabíjí přihrávkami, zákroky, vypíchnutím a střelami. Plný = klávesa F
+   a letí ohnivá rána. Kapitánova je nejsilnější (brankář ji skoro nikdy nechytí). */
+let superMetr={A:0,B:0};
+function nabij(tym,kolik){
+  if(mode!=='match'||tren)return;
+  const bylo=superMetr[tym];superMetr[tym]=Math.min(100,bylo+kolik);
+  if(bylo<100&&superMetr[tym]>=100&&tym==='A'){say('⚡ Superstřela nabitá! Zmáčkni F');SFX.nabito();}
+}
+function superStrela(who){
+  if(SIT.zapnuto&&!SIT.jsemHost)return false;
+  who=who||me;
+  if(!running||paused||mode!=='match'||rozehravka||oslava||prestavka>0||pauseT>0||!who||who.goalie)return false;
+  const moje=who===me;
+  if(superMetr[who.team]<100){if(moje)say('Superstřela se ještě nabíjí ⚡ '+Math.floor(superMetr[who.team])+' %');return false;}
+  if(ball.owner!==who){if(moje)say('Nejdřív získej míček, pak F! ⚡');return false;}
+  const kam=who.team==='A'?GL_R:GL_L;
+  if(Math.abs(kam-who.x)>1250){if(moje)say('Moc daleko na superstřelu – běž blíž! 🏃');return false;}
+  const kapitan=who.num===7;
+  const gk=players.find(q=>q.goalie&&q.team!==who.team),strana=gk&&gk.y>CY?-1:1;
+  const dx=kam-ball.x,dy=CY+strana*(GOALH-34)-ball.y,d=Math.hypot(dx,dy)||1,v=34;
+  zapisStrelu(who,v);
+  ball.owner=null;ball.vx=dx/d*v;ball.vy=dy/d*v;ball.free=45;who.cool=30;who.dx=dx/d;who.dy=dy/d;
+  ball.super={tym:who.team,projde:Math.random()<(kapitan?0.9:0.55),t:0};
+  if(who.team==='A')stats.shots++;
+  lastShooter=who.name;superMetr[who.team]=0;charging=false;charge=0;shake=18;
+  SFX.superRana();hlas('strela',9);confetti(ball.x,ball.y,26);
+  say('🔥 SUPERSTŘELA – '+who.name+(kapitan?' (kapitán)':'')+'! 🔥');
+  return true;
+}
+// ohnivá stopa za míčkem
+function superKrok(){
+  const s=ball.super;if(!s)return;
+  if(ball.owner||++s.t>90||Math.hypot(ball.vx,ball.vy)<8){ball.super=null;return;}
+  for(let i=0;i<4;i++)parts.push({x:ball.x-ball.vx*Math.random(),y:ball.y-ball.vy*Math.random(),vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,
+    g:-0.04,c:['#ff4d1c','#ff8a1f','#ffd84d','#fff3b0'][i],s:5+Math.random()*7,rot:Math.random()*6,life:20+Math.random()*14});
+}
+function kresliSuperMetr(){
+  if(mode!=='match'||tren)return;
+  ctx.save();ctx.textAlign='center';
+  [['A',-1],['B',1]].forEach(([tym,s])=>{
+    if(tym==='B'&&diff<2&&!SIT.zapnuto)return;                  // lehčí boti superstřelu nemají
+    const x=VW/2+s*262-75,y=77,plno=superMetr[tym]>=100;
+    ctx.fillStyle='#ffffff2a';roundRect(x,y,150,8,4);ctx.fill();
+    ctx.fillStyle=plno?(T%20<10?'#ff5a2a':'#fff3b0'):'#ffd84d';
+    if(superMetr[tym]>3){roundRect(x,y,150*superMetr[tym]/100,8,4);ctx.fill();}
+    ctx.font='11px Verdana';ctx.fillStyle='#ffd84d';ctx.fillText('⚡',x-10,y+9);
+  });
+  if(superMetr.A>=100&&running&&!oslava){
+    const t=jeDotyk?'⚡ SUPERSTŘELA NABITÁ!':'⚡ ZMÁČKNI F – SUPERSTŘELA!';
+    ctx.font='900 24px Verdana';ctx.lineWidth=6;ctx.strokeStyle='#000c';ctx.fillStyle=T%30<15?'#ffd84d':'#ff8a1f';
+    ctx.strokeText(t,VW/2,VH-122);ctx.fillText(t,VW/2,VH-122);
+  }
+  ctx.restore();
+}
+
+/* ---------- hráč zápasu ----------
+   Po zápase se vyhlásí nejlepší hráč, dostane pohár a připíše se mu hvězda. */
+const oknoHvezda=document.getElementById('oknoHvezda'),hvezdaG=document.getElementById('hvezdaPlatno').getContext('2d');
+let hvezda=null,hvezdyHracu={};
+try{hvezdyHracu=JSON.parse(localStorage.getItem('florbalHvezdy')||'{}')||{};}catch(e){}
+function bodyZaZapas(h,vitez){
+  return h.s.goly*10+h.s.asist*6+h.s.zakroky*2.5+h.s.vypich+h.s.branka+h.s.prihOk*0.3-h.s.fauly
+    +(h.t===vitez&&(h.s.cas>0||h.s.strely>0)?3:0);
+}
+function hracZapasu(){
+  const vitez=scoreA>scoreB?'A':scoreB>scoreA?'B':'';
+  const l=['A','B'].flatMap(t=>kadr[t].hraci.map(m=>({t,m,s:m.s}))).filter(h=>bodyZaZapas(h,vitez)>0)
+    .sort((a,b)=>bodyZaZapas(b,vitez)-bodyZaZapas(a,vitez));
+  return l[0]||null;
+}
+function ukazHvezdu(h,dal){
+  const klic=klicTymu(h.t),k=klic+':'+h.m.id,Tm=TEAMS[klic],s=h.s;
+  hvezdyHracu[k]=(hvezdyHracu[k]||0)+1;
+  try{localStorage.setItem('florbalHvezdy',JSON.stringify(hvezdyHracu));}catch(e){}
+  const p=P('',Tm.type,h.m.fur,Tm.jersey,'A',0,0,h.m.goalie);
+  p.num=h.m.num;p.dx=0;p.dy=1;p.lavice=true;p.bezStitku=true;
+  hvezda={h,klic,p,dal,t:0,od:Date.now(),konfety:[]};
+  const cisla=[];
+  if(s.goly)cisla.push('⚽ góly: <b>'+s.goly+'</b>');
+  if(s.asist)cisla.push('🎯 asistence: <b>'+s.asist+'</b>');
+  if(h.m.goalie)cisla.push('🧤 zákroky: <b>'+s.zakroky+'</b>');
+  if(!h.m.goalie&&s.strely)cisla.push('🚀 střely: <b>'+s.strely+'</b>');
+  if(s.vypich)cisla.push('🥷 vypíchnuté míčky: <b>'+s.vypich+'</b>');
+  document.getElementById('hvezdaJmeno').innerHTML=esc(h.m.jmeno)+' <small>č. '+h.m.num+' • '+jmenoTymu(klic)+'</small>';
+  document.getElementById('hvezdaCisla').innerHTML=cisla.join(' &nbsp;•&nbsp; ')+'<br><i>Hráčem zápasu už '+hvezdyHracu[k]+'×</i>';
+  oknoHvezda.style.display='block';oknoHvezda.scrollTop=0;
+  SFX.fanfara();divaci();
+}
+function zavriHvezdu(hned){
+  if(!hvezda||(!hned&&Date.now()-hvezda.od<800))return false;
+  const dal=hvezda.dal;hvezda=null;oknoHvezda.style.display='none';
+  if(dal)dal();
+  return true;
+}
+function kresliHvezdu(){
+  const s=hvezda,puvodni=ctx;s.t++;ctx=hvezdaG;
+  try{
+    ctx.clearRect(0,0,600,380);ctx.textAlign='center';
+    const g=ctx.createRadialGradient(300,210,10,300,210,260);g.addColorStop(0,'#fff2a866');g.addColorStop(1,'#fff2a800');
+    ctx.fillStyle=g;ctx.fillRect(0,0,600,380);
+    ctx.save();ctx.translate(300,210);                                   // paprsky dokola
+    for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.fillStyle='#ffd84d1c';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(300,-30+Math.sin(s.t*0.02)*8);ctx.lineTo(300,30);ctx.fill();}
+    ctx.restore();
+    const prijezd=1-Math.pow(1-Math.min(1,s.t/40),3),skok=Math.abs(Math.sin(s.t*0.09))*12;
+    ctx.fillStyle='#00000055';ctx.beginPath();ctx.ellipse(300,356,110-skok,14,0,0,7);ctx.fill();
+    ctx.save();ctx.translate(300,272-skok+(1-prijezd)*200);ctx.scale(3.2,3.2);s.p.anim+=0.05;drawPlush(s.p);ctx.restore();
+    ctx.save();ctx.translate(300,150-skok+(1-prijezd)*200);ctx.scale(1.5,1.5);kresliPohar(0,0);ctx.restore();
+    if(s.t%4===0&&s.konfety.length<90)s.konfety.push({x:Math.random()*600,y:-10,v:1.4+Math.random()*2,r:Math.random()*6,c:['#ffd84d','#ff6b8a','#4dc3ff','#7dff9a','#c59bff'][s.t%5]});
+    s.konfety.forEach(k=>{k.y+=k.v;k.r+=0.12;if(k.y>390){k.y=-10;k.x=Math.random()*600;}
+      ctx.save();ctx.translate(k.x+Math.sin(k.r)*8,k.y);ctx.rotate(k.r);ctx.fillStyle=k.c;ctx.fillRect(-4,-6,8,12);ctx.restore();});
+  }finally{ctx=puvodni;}
+}
+naKlik('hvezdaDal',()=>zavriHvezdu(true));
 
 let chceSam=false;
 document.getElementById('play').onclick=()=>{

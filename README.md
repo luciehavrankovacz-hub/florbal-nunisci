@@ -227,3 +227,11 @@ Brankářská čísla jsou v `localStorage` pod klíčem `florbalBrankari`.
 
 Po faulu v zápase i v „Nájezdech“ z menu si vybereš, kdo z tvého týmu pojede (i náhradníka). V sérii jede každý jen jednou,
 dokud se nevystřídají všichni. Rozhodující nájezdy po remíze jsou beze změny.
+
+## ⚡ Superstřela, 🎵 gólová písnička, ⭐ hráč zápasu
+
+- **Superstřela:** ukazatel pod názvem týmu se nabíjí přihrávkami, zákroky, vypíchnutím a střelami. Plný = **F**.
+  Kapitánova ji brankáře smete skoro vždy. Boti ji mají od obtížnosti Těžký.
+- **Gólová písnička:** po gólu hraje písnička týmu od refrénu (25 s). Vlastní mp3 se přidá v menu a zůstane jen v prohlížeči.
+  Písničky ze složky `pisnicky/` vedle hry se na web nenahrávají.
+- **Hráč zápasu:** po zápase se vyhlásí nejlepší hráč s pohárem; hvězdy se počítají v tabulce hráčů.
