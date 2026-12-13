@@ -208,3 +208,9 @@ Dřív uložené rozehrané mistrovství funguje dál (zápas o bronz se v něm 
 
 Když tvůj brankář chytí míček, hra se zastaví (jako u volného úderu) a **kliknutím nebo ťuknutím** vybereš, kam ho hodí.
 Po 8 sekundách hodí sám. Rukou se gól dát nedá.
+
+## 👕 Hráči
+
+Nové tlačítko v menu: **soupisky všech 8 týmů** (10 hráčů v každém) a **tabulka všech hráčů** od prvního po poslední místo
+podle bodů (góly + asistence). Sčítá se za celou dobu z odehraných zápasů (i trestná střílení, nájezdy po remíze ne).
+Uloženo v `localStorage` pod klíčem `florbalHraci`.
