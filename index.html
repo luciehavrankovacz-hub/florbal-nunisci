@@ -4428,6 +4428,15 @@ const ulozGolovky=()=>{try{localStorage.setItem('florbalGolovky',JSON.stringify(
   a.addEventListener('loadedmetadata',()=>{pisnicky.unshift(p);if(oknoGolovky.style.display==='block')ukazGolovky();});
   a.src=p.url;                                   // když tam soubor není (web), v nabídce nebude
 })();
+// další písničky ze složky vedle hry (pisnicky/seznam.js) – na webu ta složka není
+(()=>{
+  const s=document.createElement('script');s.src='pisnicky/seznam.js';
+  s.onload=()=>{
+    (window.PISNICKY||[]).forEach(p=>pisnicky.push({id:p.id,nazev:p.nazev,url:'pisnicky/'+p.soubor,od:0,tymy:p.tymy}));
+    if(oknoGolovky.style.display==='block')ukazGolovky();
+  };
+  document.head.appendChild(s);
+})();
 function databaze(){
   return new Promise((ano,ne)=>{
     const r=indexedDB.open('florbalNunisku',1);
@@ -4463,7 +4472,9 @@ async function refrenSouboru(soubor){
 }
 try{naSklade('readonly',s=>s.getAll()).then(l=>(l||[]).forEach(zaradPisnicku)).catch(()=>{});}catch(e){}
 function pisnickaTymu(klic){
-  const id=golovkyTymu[klic]===undefined?'techno':golovkyTymu[klic];
+  // dokud si nevybereš jinak: písnička určená pro ten tým, jinak Technoblade
+  const id=golovkyTymu[klic];
+  if(id===undefined)return pisnicky.find(p=>p.tymy&&p.tymy.includes(klic))||pisnicky.find(p=>p.id==='techno')||null;
   return pisnicky.find(p=>p.id===id)||null;
 }
 const odKdy=p=>golovkyOd[p.id]===undefined?p.od:golovkyOd[p.id];
@@ -4518,7 +4529,7 @@ function ukazGolovky(){
     +pisnicky.map(p=>'<option value="'+p.id+'"'+(p===vybrana?' selected':'')+'>'+esc(p.nazev)+'</option>').join('');
   oknoGolovky.innerHTML='<div class="obal"><h2>🎵 GÓLOVÁ PÍSNIČKA</h2><p>Po gólu začne písnička týmu, který skóroval, od refrénu a hraje, dokud se nerozehraje buly.</p>'
     +'<label class="dbtn pridatP">➕ Přidat mp3 z počítače<input type="file" id="pisenSoubor" accept="audio/*" hidden></label>'
-    +'<p class="hPozn">Písničku ze Suno stáhneš tak: na suno.com u písničky klikni na ⋯ → Download → MP3 Audio a pak ji sem přidej.</p>'
+    +'<p class="hPozn">Přidat jde jakákoli mp3, která je v počítači. (Ze Suno jde stahovat jen s placeným účtem.)</p>'
     +'<div class="pisnicky">'+(pisnicky.length?pisnicky.map(p=>'<div class="pisen"><b>🎵 '+esc(p.nazev)+'</b><label>refrén od <input type="number" min="0" max="900" value="'+odKdy(p)+'" data-od="'+p.id+'"> s</label>'
       +'<button class="dbtn" data-hraj="'+p.id+'">▶ Poslechnout</button><button class="dbtn" data-stop="1">⏹</button>'
       +(p.vlastni?'<button class="dbtn" data-smaz="'+p.id+'">🗑️</button>':'')+'</div>').join(''):'<p>Zatím tu žádná písnička není. Přidej ji tlačítkem nahoře.</p>')+'</div>'
