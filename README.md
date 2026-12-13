@@ -197,3 +197,9 @@ Dřív uložené rozehrané mistrovství funguje dál (zápas o bronz se v něm 
 - Po 1. a 2. třetině týmy doběhnou k lavičkám, udělají kolečko a zakřičí (Enter = přeskočit).
 - Při vyloučení se ukáže cedule, hráč dojde na trestnou lavici a po trestu se zase vrátí.
 - Nová síla bota **🤪 Šílený** a mistrovství **🤪 Šílené** (jen těžcí, legendy, extrémní a šílení).
+
+## Trestná lavice, přihrávky a buly
+
+- U spodního mantinelu jsou dvě **trestné lavice** a hráč na nich sedí klidně.
+- Přihrávka (**N**) jde nejbližšímu spoluhráči ve směru, kam běžíš.
+- Po přestávce obraz skočí rovnou na **buly** a před vhazováním je krátké odpočítávání.
