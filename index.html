@@ -694,7 +694,7 @@ function shade(hex,amt){
 }
 function resetPositions(dir){
   prihravkaNa=null;
-  pripravKadry(false);vystridejUnavene();odchazejici=[];ball.super=null;nahravka=[];minulyDrzitel=null;drzeli=[];
+  pripravKadry(false);vystridejUnavene();odchazejici=[];ball.super=null;stopGolovku(true);   // buly: muzika skončínahravka=[];minulyDrzitel=null;drzeli=[];
   ball.strela=null;ball.prih=null;
   makeTeams();
   /* makeTeams() staví celé pole players ZNOVA (nové objekty) – kamarádův
@@ -729,6 +729,7 @@ function posadStridacku(strelecTym,strelecIdx){
   });
 }
 function setupPen(turn,zvoleny){
+  if(zvoleny===undefined)stopGolovku(true);                    // další nájezd: muzika skončí
   const A=TEAMS[keyA],B=TEAMS[keyB];
   players=[];
   const goalieTeam=turn==='A'?'B':'A';
@@ -4477,7 +4478,7 @@ function pustPisnicku(p,doba){
 function zahrajGolovku(team){
   if(ticho)return;
   const p=pisnickaTymu(klicTymu(team));
-  if(p)pustPisnicku(p,1e9);       // v zápase hraje pořád dál, i po rozehrání
+  if(p)pustPisnicku(p,1e9);       // hraje, dokud se znovu nerozehraje buly
 }
 function stopGolovku(mekce){
   if(!hraje)return;
@@ -4515,7 +4516,7 @@ async function smazPisnicku(id){
 function ukazGolovky(){
   const volby=vybrana=>'<option value=""'+(vybrana?'':' selected')+'>bez písničky</option>'
     +pisnicky.map(p=>'<option value="'+p.id+'"'+(p===vybrana?' selected':'')+'>'+esc(p.nazev)+'</option>').join('');
-  oknoGolovky.innerHTML='<div class="obal"><h2>🎵 GÓLOVÁ PÍSNIČKA</h2><p>Po gólu začne písnička týmu, který skóroval, od refrénu a hraje dál i po rozehrání.</p>'
+  oknoGolovky.innerHTML='<div class="obal"><h2>🎵 GÓLOVÁ PÍSNIČKA</h2><p>Po gólu začne písnička týmu, který skóroval, od refrénu a hraje, dokud se nerozehraje buly.</p>'
     +'<label class="dbtn pridatP">➕ Přidat mp3 z počítače<input type="file" id="pisenSoubor" accept="audio/*" hidden></label>'
     +'<p class="hPozn">Písničku ze Suno stáhneš tak: na suno.com u písničky klikni na ⋯ → Download → MP3 Audio a pak ji sem přidej.</p>'
     +'<div class="pisnicky">'+(pisnicky.length?pisnicky.map(p=>'<div class="pisen"><b>🎵 '+esc(p.nazev)+'</b><label>refrén od <input type="number" min="0" max="900" value="'+odKdy(p)+'" data-od="'+p.id+'"> s</label>'

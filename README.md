@@ -232,6 +232,6 @@ dokud se nevystřídají všichni. Rozhodující nájezdy po remíze jsou beze z
 
 - **Superstřela:** ukazatel pod názvem týmu se nabíjí přihrávkami, zákroky, vypíchnutím a střelami. Plný = **F**.
   Kapitánova ji brankáře smete skoro vždy. Má ji jen tvůj tým, boti ne.
-- **Gólová písnička:** po gólu hraje písnička týmu od refrénu (25 s). Vlastní mp3 se přidá v menu a zůstane jen v prohlížeči.
+- **Gólová písnička:** po gólu hraje písnička týmu od refrénu, dokud se nerozehraje buly. Vlastní mp3 se přidá v menu a zůstane jen v prohlížeči.
   Písničky ze složky `pisnicky/` vedle hry se na web nenahrávají.
 - **Hráč zápasu:** po zápase se vyhlásí nejlepší hráč s pohárem; hvězdy se počítají v tabulce hráčů.
