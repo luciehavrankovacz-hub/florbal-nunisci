@@ -2028,8 +2028,6 @@ function step(){
     const o=ball.owner;
     ball.x=o.x+o.dx*(o.r+13);ball.y=o.y+o.dy*(o.r+13);ball.vx=o.vx;ball.vy=o.vy;
     if(o!==me&&o!==kamarad&&!o.goalie)botAction(o);
-    // silnější bot svou superstřelu taky použije
-    if(o.team==='B'&&!SIT.zapnuto&&diff>=2&&superMetr.B>=100&&Math.abs(o.x-GL_L)<900&&Math.random()<0.04)superStrela(o);
     if(o.goalie){
       if(mode==='shootout'){penEnd(pen.turn==='A'?'Brankář to chytil! 🧤':'Tvůj brankář chytá! 🧤🎉');return;}
       // tvůj brankář: ty vybereš, kam to hodí (ne když už dobíhá konec třetiny)
@@ -4548,7 +4546,8 @@ function nabij(tym,kolik){
 function superStrela(who){
   if(SIT.zapnuto&&!SIT.jsemHost)return false;
   who=who||me;
-  if(!running||paused||mode!=='match'||rozehravka||oslava||prestavka>0||pauseT>0||!who||who.goalie)return false;
+  if(!who||who.team!=='A')return false;                 // superstřelu máš jen ty, boti ne
+  if(!running||paused||mode!=='match'||rozehravka||oslava||prestavka>0||pauseT>0||who.goalie)return false;
   const moje=who===me;
   if(superMetr[who.team]<100){if(moje)say('Superstřela se ještě nabíjí ⚡ '+Math.floor(superMetr[who.team])+' %');return false;}
   if(ball.owner!==who){if(moje)say('Nejdřív získej míček, pak F! ⚡');return false;}
@@ -4576,14 +4575,13 @@ function superKrok(){
 function kresliSuperMetr(){
   if(mode!=='match'||tren)return;
   ctx.save();ctx.textAlign='center';
-  [['A',-1],['B',1]].forEach(([tym,s])=>{
-    if(tym==='B'&&diff<2&&!SIT.zapnuto)return;                  // lehčí boti superstřelu nemají
-    const x=VW/2+s*262-75,y=77,plno=superMetr[tym]>=100;
+  {                                                             // ukazatel má jen tvůj tým
+    const x=VW/2-262-75,y=77,plno=superMetr.A>=100;
     ctx.fillStyle='#ffffff2a';roundRect(x,y,150,8,4);ctx.fill();
     ctx.fillStyle=plno?(T%20<10?'#ff5a2a':'#fff3b0'):'#ffd84d';
-    if(superMetr[tym]>3){roundRect(x,y,150*superMetr[tym]/100,8,4);ctx.fill();}
+    if(superMetr.A>3){roundRect(x,y,150*superMetr.A/100,8,4);ctx.fill();}
     ctx.font='11px Verdana';ctx.fillStyle='#ffd84d';ctx.fillText('⚡',x-10,y+9);
-  });
+  }
   if(superMetr.A>=100&&running&&!oslava){
     const t=jeDotyk?'⚡ SUPERSTŘELA NABITÁ!':'⚡ ZMÁČKNI F – SUPERSTŘELA!';
     ctx.font='900 24px Verdana';ctx.lineWidth=6;ctx.strokeStyle='#000c';ctx.fillStyle=T%30<15?'#ffd84d':'#ff8a1f';
