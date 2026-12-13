@@ -3278,7 +3278,7 @@ function jedenKrok(){
   /* Kamarád (klient) svět nepočítá vůbec – jen plynule přehrává obrázky
      stavu, které mu posílá hostitel (viz prehravejStav níž). */
   const jsemKlient=SIT.zapnuto&&!SIT.jsemHost;
-  if(hraje){if(paused){if(!hraje.a.paused)hraje.a.pause();}else{if(hraje.a.paused&&hraje.a.currentTime>0){const q=hraje.a.play();if(q&&q.catch)q.catch(()=>{});}golovkaKrok();}}
+  if(hraje){if(paused){if(!hraje.a.paused)hraje.a.pause();}else{if(hraje.a.paused&&!hraje.a.ended&&hraje.a.currentTime>0){const q=hraje.a.play();if(q&&q.catch)q.catch(()=>{});}golovkaKrok();}}
   if(!paused){
     if(!jsemKlient)step();else if(zaznam)zaznamKrok();
     superKrok();
@@ -3754,7 +3754,7 @@ function ukazStatistiky(d){
 }
 function zavriStatistiky(hned){
   if(oknoStat.style.display!=='block'||(!hned&&Date.now()-statOtevreno<800))return false;
-  oknoStat.style.display='none';
+  oknoStat.style.display='none';stopGolovku(true);        // po zápase se ztiší
   if(turnaj&&turnaj.ukazat){turnaj.ukazat=false;ukazTurnaj();}
   if(msUkazat){msUkazat=false;ukazMS();}
   return true;
@@ -4418,7 +4418,7 @@ function vyberKlavesa(k){
    rozehrání, jen tišeji). Vlastní mp3 si přidáš v okně „Gólová písnička“
    (zůstávají jen v tomhle prohlížeči). */
 const oknoGolovky=document.getElementById('oknoGolovky');
-const GOLOVKA_DOBA=25*60,GOLOVKA_HLAS=0.65,GOLOVKA_TISE=0.35;
+const GOLOVKA_DOBA=25*60,GOLOVKA_HLAS=0.65,GOLOVKA_TISE=0.55;
 // písnička ležící ve složce vedle hry (refrén začíná na 37. vteřině)
 let pisnicky=[],golovkyTymu={},golovkyOd={},hraje=null;
 try{golovkyTymu=JSON.parse(localStorage.getItem('florbalGolovky')||'{}')||{};golovkyOd=JSON.parse(localStorage.getItem('florbalGolovkyOd')||'{}')||{};}catch(e){}
@@ -4474,11 +4474,12 @@ function pustPisnicku(p,doba){
   a.addEventListener('loadedmetadata',()=>{if(odKdy(p)<a.duration)a.currentTime=odKdy(p);});
   const pl=a.play();if(pl&&pl.catch)pl.catch(()=>{});
   hraje={a,zbyva:doba,id:p.id};
+  a.addEventListener('ended',()=>{if(hraje&&hraje.a===a)hraje=null;});   // dohrála celá
 }
 function zahrajGolovku(team){
   if(ticho)return;
   const p=pisnickaTymu(klicTymu(team));
-  if(p)pustPisnicku(p,GOLOVKA_DOBA);
+  if(p)pustPisnicku(p,1e9);       // v zápase hraje pořád dál, i po rozehrání
 }
 function stopGolovku(mekce){
   if(!hraje)return;
@@ -4516,7 +4517,7 @@ async function smazPisnicku(id){
 function ukazGolovky(){
   const volby=vybrana=>'<option value=""'+(vybrana?'':' selected')+'>bez písničky</option>'
     +pisnicky.map(p=>'<option value="'+p.id+'"'+(p===vybrana?' selected':'')+'>'+esc(p.nazev)+'</option>').join('');
-  oknoGolovky.innerHTML='<div class="obal"><h2>🎵 GÓLOVÁ PÍSNIČKA</h2><p>Po gólu začne písnička týmu, který skóroval, od refrénu a hraje dál.</p>'
+  oknoGolovky.innerHTML='<div class="obal"><h2>🎵 GÓLOVÁ PÍSNIČKA</h2><p>Po gólu začne písnička týmu, který skóroval, od refrénu a hraje dál i po rozehrání.</p>'
     +'<label class="dbtn pridatP">➕ Přidat mp3 z počítače<input type="file" id="pisenSoubor" accept="audio/*" hidden></label>'
     +'<p class="hPozn">Písničku ze Suno stáhneš tak: na suno.com u písničky klikni na ⋯ → Download → MP3 Audio a pak ji sem přidej.</p>'
     +'<div class="pisnicky">'+(pisnicky.length?pisnicky.map(p=>'<div class="pisen"><b>🎵 '+esc(p.nazev)+'</b><label>refrén od <input type="number" min="0" max="900" value="'+odKdy(p)+'" data-od="'+p.id+'"> s</label>'
