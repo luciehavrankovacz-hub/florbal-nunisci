@@ -222,3 +222,8 @@ Uloženo v `localStorage` pod klíčem `florbalHraci`.
 - Počítají se i **zápasy, které mezi sebou hrají boti** v mistrovství a šampionátu (góly, asistence a zákroky se rozdělí hráčům).
 
 Brankářská čísla jsou v `localStorage` pod klíčem `florbalBrankari`.
+
+## 🎯 Výběr střelce na nájezd
+
+Po faulu v zápase i v „Nájezdech“ z menu si vybereš, kdo z tvého týmu pojede (i náhradníka). V sérii jede každý jen jednou,
+dokud se nevystřídají všichni. Rozhodující nájezdy po remíze jsou beze změny.

@@ -151,6 +151,15 @@
   .hKarta h3{margin:2px 0}.hKarta small{color:#aebbe0}
   .hPozn{color:#aebbe0;font-size:13px}
   .hBrankar{margin:7px 0;padding:6px;border-radius:10px;background:#ffffff12;color:#fff;font-size:13px}
+  #oknoVyber{background:#060a1cd9}
+  .vyberHracu{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:900px;margin:8px auto}
+  .vyberKarta{position:relative;width:160px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 10px;
+    border:3px solid;border-radius:16px;background:linear-gradient(#2b3a78,#141b3d);color:#fff;font:14px Verdana;cursor:pointer;transition:transform .1s}
+  .vyberKarta:hover:not(:disabled){transform:translateY(-4px) scale(1.04);background:linear-gradient(#3d52a8,#1d2756)}
+  .vyberKarta:disabled{opacity:.35;cursor:default}
+  .vyberKarta b{font-size:15px}.vyberKarta small{color:#aebbe0}
+  .vyberKarta kbd{position:absolute;left:8px;top:8px;background:#ffd84d;color:#1a1400;border-radius:6px;padding:1px 8px;font:bold 14px Verdana}
+  .vyberKarta .kap{display:inline-block;background:#ffd84d;color:#1a1400;border-radius:50%;width:16px;height:16px;line-height:16px;font-size:11px;font-style:normal;text-align:center}
   .trKarta{width:290px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 14px 14px;
     border-radius:16px;border:3px solid #c59bff;background:linear-gradient(#2b3a78,#141b3d);box-shadow:0 6px 18px #0008}
   .trIkona{font-size:50px;line-height:1.1}
@@ -321,6 +330,7 @@
            🔄 Řídíš vždycky hráče, který je nejblíž míčku (<b>Z</b> = vzít si jiného). Po třetině je kolečko s pokřikem (<b>Enter</b> = přeskočit).<br>
            🧤 Když tvůj <b>brankář chytí</b> míček, klikni, kam ho má hodit.<br>
            💪 <b>Trénink:</b> střelba na terče, slalom s míčkem a chytání v bráně. U každého se pamatuje rekord.<br>
+           🎯 Když máš <b>nájezd</b>, vybereš si, kdo ho pojede (rozhodující nájezdy po remíze ne).<br>
            👕 <b>Hráči:</b> soupisky všech týmů a tabulka gólů a asistencí za celou dobu, brankáři mají vlastní (zákroky, úspěšnost).<br>
            🏛️ <b>Síň slávy:</b> vitrína se všemi poháry a stříbrnými medailemi, které vyhraješ.<br>
            🌍 <b>Mistrovství světa:</b> dvě skupiny po 4 týmech, pak play-off. Třetiny 30 s (finále 1 minuta), remíza = nájezdy. Kdykoli ho můžeš <b>💾 uložit a ukončit</b> – i uprostřed zápasu.<br>
@@ -346,6 +356,7 @@
 <div class="okno" id="oknoMS"></div>
 <div class="okno" id="oknoSlavy"></div>
 <div class="okno" id="oknoHraci"></div>
+<div class="okno" id="oknoVyber"></div>
 <div class="okno" id="oknoTren"></div>
 <div class="okno" id="oknoPodium"><div class="obal"><h2 id="podiumNadpis"></h2><canvas id="podiumPlatno" width="1000" height="500"></canvas><p id="podiumText"></p><button class="big" id="podiumDal">Pokračovat</button></div></div>
 <script src="komentator.js"></script>
@@ -688,14 +699,14 @@ function posadStridacku(strelecTym,strelecIdx){
   ['A','B'].forEach(tym=>{
     const l=soupiska(tym==='A'?keyA:keyB,tym);
     const hraje=tym===strelecTym?strelecIdx:0;      // střelec, nebo brankář v bráně
-    if(tym===strelecTym)players[1].num=l[strelecIdx].num;
+    if(tym===strelecTym)players[1].num=kadr[tym].hraci[strelecIdx].num;    // může to být i náhradník
     l.filter((p,i)=>i!==hraje).forEach((p,i)=>{
       p.x=FW/2+(tym==='A'?-1:1)*(90+i*66);p.y=rink.y+30;p.dx=0;p.dy=1;
       stridacka.push(p);
     });
   });
 }
-function setupPen(turn){
+function setupPen(turn,zvoleny){
   const A=TEAMS[keyA],B=TEAMS[keyB];
   players=[];
   const goalieTeam=turn==='A'?'B':'A';
@@ -706,7 +717,9 @@ function setupPen(turn){
   pripravKadry(false);
   let idx=1+pen.round%5;
   for(let i=0;i<5&&jeVyloucen(turn,idx);i++)idx=idx%5+1;       // vyloučený nájezd jet nemůže
-  players.push(P(S.names[idx],S.type,S.furs[idx],S.jersey,turn,sx,CY));
+  if(zvoleny!==undefined)idx=zvoleny;                          // hráč, kterého sis vybral
+  const clen=kadr[turn].hraci[idx];
+  players.push(P(clen.jmeno,S.type,clen.fur,S.jersey,turn,sx,CY));
   players[0].num=1;
   players[0].m=kadr[goalieTeam].hraci[0];players[1].m=kadr[turn].hraci[idx];
   nahravka=[];ball.strela=null;ball.prih=null;odchazejici=[];
@@ -716,7 +729,9 @@ function setupPen(turn){
   if(SIT.zapnuto&&SIT.jsemHost)kamarad=kamaradVeHre?(turn==='A'?players[0]:players[1]):null;   // kamarád chytá, nebo střílí
   ball.owner=players[1];ball.free=0;ball.vx=0;ball.vy=0;
   pen.timer=13;pen.done=false;
-  say(SIT.zapnuto?'Nájezd za '+TEAMS[turn==='A'?keyA:keyB].label+'! 🎯':turn==='A'?'Tvůj nájezd! Jeď na bránu! 🎯':'Chytej! Ovládáš brankáře 🧤');
+  // tvůj nájezd (ne rozhodující po remíze): nejdřív si vybereš, kdo pojede
+  if(turn==='A'&&zvoleny===undefined&&!poNajezdech&&!(SIT.zapnuto&&!SIT.jsemHost)){otevriVyber();return;}
+  say(SIT.zapnuto?'Nájezd za '+TEAMS[turn==='A'?keyA:keyB].label+'! 🎯':turn==='A'?(zvoleny!==undefined?clen.jmeno+' jede nájezd! 🎯':'Tvůj nájezd! Jeď na bránu! 🎯'):'Chytej! Ovládáš brankáře 🧤');
   hlas('najezd',2,true);
 }
 function penNext(){
@@ -1513,6 +1528,7 @@ function kresliTrestyHud(){
 const keys={};
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
+  if(vyber){e.preventDefault();vyberKlavesa(k);return;}
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
   if(!tren&&k===' '&&!keys[' ']&&running&&ball.owner===me){charging=true;charge=0;}   // nabíjení střely
   keys[k]=true;
@@ -1851,6 +1867,8 @@ function natocHrace(p){
 }
 function step(){
   if(tren){treninkKrok();return;}
+  // čeká se, koho vybereš na nájezd (po půl minutě pojede kapitán)
+  if(vyber){if(++vyber.t>1800)vybratStrelce(vyber.vychozi);return;}
   if(zaznam){zaznamKrok();return;}
   if(oslava){oslavaKrok();return;}
   if(prestavka>0){prestavkaKrok();return;}
@@ -3591,7 +3609,7 @@ function startCommon(){
   oknoStat.style.display='none';oknoTurnaj.style.display='none';
   pripravKadry(true);novaStatistika();nahravka=[];zaznam=null;
   if(turnaj)turnaj.hraje=false;
-  msZapas=null;msUkazat=false;poNajezdech=false;oknoMS.style.display='none';oknoSlavy.style.display='none';oknoHraci.style.display='none';
+  msZapas=null;msUkazat=false;poNajezdech=false;oknoMS.style.display='none';oknoSlavy.style.display='none';oknoHraci.style.display='none';zavriVyber();
   podium=null;oknoPodium.style.display='none';
   tren=null;oknoTren.style.display='none';document.body.classList.remove('trenink','chytam');
   stats={shots:0,saves:0,goals:{}};parts=[];trail=[];lastShooter=null;
@@ -4001,6 +4019,7 @@ function ulozAUkonciMS(){
   dotahniHru();
   const dohrano=zapas.hotovo;
   if(!dohrano){ms.rozehrany=snimekZapasu();}
+  zavriVyber();
   const ok=ulozMS();
   running=false;pauseT=0;pauseFn=null;prestavka=0;rozehravka=null;prihravkaNa=null;charging=false;charge=0;mouse=null;miri=null;
   msZapas=null;msUkazat=false;diff=zapas.puvodniDiff;nastavVolbyMenu();
@@ -4302,6 +4321,55 @@ function ukazHrace(){
   naKlik('hraciZpet',()=>oknoHraci.style.display='none');
 }
 document.getElementById('btnHraci').onclick=()=>{ukazHrace();oknoHraci.scrollTop=0;};
+
+/* ---------- kdo pojede nájezd ----------
+   U trestného střílení a v „Nájezdech“ z menu si vybereš střelce ze svého týmu.
+   Rozhodující nájezdy po remíze jedou jako dřív – bez vybírání. */
+const oknoVyber=document.getElementById('oknoVyber');
+let vyber=null;                                  // {t, ids: kdo je na výběr, vychozi}
+function obrazekHrace(m){
+  const c=document.createElement('canvas');c.width=96;c.height=69;
+  const puvodni=ctx;ctx=c.getContext('2d');
+  try{
+    const Tm=TEAMS[keyA],p=P('',Tm.type,m.fur,Tm.jersey,'A',48,40,false);
+    p.num=m.num;p.dx=0;p.dy=1;p.lavice=true;p.anim=0;
+    ctx.textAlign='center';drawPlush(p);
+  }finally{ctx=puvodni;}
+  return c.toDataURL();
+}
+function otevriVyber(){
+  const vsichni=kadr.A.hraci.filter(m=>!m.goalie&&!jeVyloucen('A',m.id))
+    .sort((a,b)=>(b.jmeno===TEAMS[keyA].captain)-(a.jmeno===TEAMS[keyA].captain)||a.num-b.num);
+  const jeli=pen.jeli||(pen.jeli=[]);
+  // v sérii nájezdů jede každý jen jednou, dokud se nevystřídají všichni
+  if(vsichni.every(m=>jeli.includes(m.id)))jeli.length=0;
+  const volni=vsichni.filter(m=>!jeli.includes(m.id));
+  vyber={t:0,ids:volni.map(m=>m.id),vychozi:volni[0].id};
+  oknoVyber.innerHTML='<div class="obal"><h2>🎯 KDO POJEDE NÁJEZD?</h2><p>Klikni na hráče (nebo zmáčkni jeho číslo na kartičce). ENTER = '+esc(volni[0].jmeno)+'</p><div class="vyberHracu">'
+    +vsichni.map(m=>{
+      const volny=!jeli.includes(m.id),b=bodyHracu[keyA+':'+m.id]||[0,0],poradi=vyber.ids.indexOf(m.id)+1;
+      return '<button class="vyberKarta" data-id="'+m.id+'" style="border-color:'+TEAMS[keyA].jersey+'"'+(volny?'':' disabled')+'>'
+        +(volny&&poradi<10?'<kbd>'+poradi+'</kbd>':'')+'<img alt="" src="'+obrazekHrace(m)+'">'
+        +'<b>'+m.num+' '+esc(m.jmeno)+(m.jmeno===TEAMS[keyA].captain?' <i class="kap">C</i>':'')+'</b>'
+        +'<small>'+(volny?'góly celkem: '+b[0]:'už jel')+'</small></button>';
+    }).join('')+'</div></div>';
+  oknoVyber.style.display='block';oknoVyber.scrollTop=0;
+  oknoVyber.querySelectorAll('.vyberKarta').forEach(k=>k.onclick=()=>{k.blur();vybratStrelce(+k.dataset.id);});
+  SFX.whistle();
+}
+function zavriVyber(){vyber=null;oknoVyber.style.display='none';}
+function vybratStrelce(id){
+  if(!vyber||!vyber.ids.includes(id))return;
+  zavriVyber();
+  pen.jeli.push(id);
+  setupPen('A',id);running=true;
+}
+function vyberKlavesa(k){
+  if(k==='m')prepniZvuk();
+  if(!vyber||vyber.t<20)return;                    // ať omylem držená klávesa hned nevybere
+  if(k==='enter')vybratStrelce(vyber.vychozi);
+  else if(/^[1-9]$/.test(k)&&vyber.ids[+k-1]!==undefined)vybratStrelce(vyber.ids[+k-1]);
+}
 
 let chceSam=false;
 document.getElementById('play').onclick=()=>{
