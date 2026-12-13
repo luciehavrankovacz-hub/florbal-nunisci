@@ -203,3 +203,8 @@ Dřív uložené rozehrané mistrovství funguje dál (zápas o bronz se v něm 
 - U spodního mantinelu jsou dvě **trestné lavice** a hráč na nich sedí klidně.
 - Přihrávka (**N**) jde nejbližšímu spoluhráči ve směru, kam běžíš.
 - Po přestávce obraz skočí rovnou na **buly** a před vhazováním je krátké odpočítávání.
+
+## 🧤 Hod brankáře
+
+Když tvůj brankář chytí míček, hra se zastaví (jako u volného úderu) a **kliknutím nebo ťuknutím** vybereš, kam ho hodí.
+Po 8 sekundách hodí sám. Rukou se gól dát nedá.
