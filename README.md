@@ -189,3 +189,11 @@ Dřív uložené rozehrané mistrovství funguje dál (zápas o bronz se v něm 
 
 - Nová síla bota **Extrémní**: rychlejší, přesnější, víc krade míček a má nejlepšího brankáře.
 - V mistrovství světa nová obtížnost **👑 Legendární**: soupeři jsou lehcí, střední, těžcí, legendy i extrémní.
+
+## 🤪 Šílený bot, pokřik o přestávce a vyloučení
+
+- Řídíš vždycky hráče, který je **nejblíž míčku** (Z = vzít si jiného).
+- Spoluhráči **uhýbají z cesty** tomu, kdo nese míček, a neblokují ho.
+- Po 1. a 2. třetině týmy doběhnou k lavičkám, udělají kolečko a zakřičí (Enter = přeskočit).
+- Při vyloučení se ukáže cedule, hráč dojde na trestnou lavici a po trestu se zase vrátí.
+- Nová síla bota **🤪 Šílený** a mistrovství **🤪 Šílené** (jen těžcí, legendy, extrémní a šílení).
