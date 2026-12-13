@@ -4531,7 +4531,8 @@ function ukazGolovky(){
     +pisnicky.map(p=>'<option value="'+p.id+'"'+(p===vybrana?' selected':'')+'>'+esc(p.nazev)+'</option>').join('');
   oknoGolovky.innerHTML='<div class="obal"><h2>🎵 GÓLOVÁ PÍSNIČKA</h2><p>Po gólu začne písnička týmu, který skóroval, od refrénu a hraje, dokud se nerozehraje buly.</p>'
     // jen hra spuštěná z počítače: pravé písničky se pouštějí přímo na Suno
-    +(location.protocol==='file:'?'<p><a class="dbtn" style="display:inline-block;text-decoration:none" href="https://suno.com/me" target="_blank" rel="noopener">🎧 Moje pravé písničky na Suno</a></p>'
+    +(location.protocol==='file:'?'<p>'+(window.SUNO||[]).map(s=>'<a class="dbtn" style="display:inline-block;text-decoration:none;margin:4px" href="'+esc(s.url)+'" target="_blank" rel="noopener">🎧 '+esc(s.nazev)+' (pravá)</a>').join('')
+      +'<a class="dbtn" style="display:inline-block;text-decoration:none;margin:4px" href="https://suno.com/me" target="_blank" rel="noopener">🎧 Moje pravé písničky na Suno</a></p>'
       +'<p><label><input type="checkbox" id="pisenVyp"'+(golovkyVyp?' checked':'')+'> Po gólu nic nehrát (hraje mi Suno vedle)</label></p>':'')
     +'<label class="dbtn pridatP">➕ Přidat mp3 z počítače<input type="file" id="pisenSoubor" accept="audio/*" hidden></label>'
     +'<p class="hPozn">Přidat jde jakákoli mp3, která je v počítači. (Ze Suno jde stahovat jen s placeným účtem.)</p>'
