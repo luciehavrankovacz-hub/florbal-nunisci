@@ -619,18 +619,21 @@ function makeTeams(){
   FORM.forEach((f,i)=>players.push(hracZeClena('A',kadr.A.hraci[naHristi.A[i]],rink.x+f[0],CY+f[1])));
   players.push(hracZeClena('B',kadr.B.hraci[0],rink.x+rink.w-70,CY));
   FORM.forEach((f,i)=>players.push(hracZeClena('B',kadr.B.hraci[naHristi.B[i]],rink.x+rink.w-f[0],CY-f[1])));
-  // kapitán (číslo 7) nestojí vzadu v obraně, ale hned u středu – je to ten, kdo dává góly
-  const capA=players.find(p=>p.team==='A'&&p.num===7&&!p.goalie);
-  if(capA){capA.x=FW/2-40;capA.y=CY;}
-  const capB=players.find(p=>p.team==='B'&&p.num===7&&!p.goalie);
-  if(capB){capB.x=FW/2+40;capB.y=CY;}
   players.forEach(p=>{p.hx=p.x;p.hy=p.y;});
   referee=P('Pandík','panda','#ffffff','#222222','R',FW/2,CY-260,false,true);
   coachA=makeCoach(keyA,'A');coachB=makeCoach(keyB,'B');
-  me=players[3];
   // vyloučení sedí na trestné lavici a nehrají
   players=players.filter(p=>!jeVyloucen(p.team,p.m.id));
-  if(!players.includes(me))me=players.find(p=>p.team==='A'&&!p.goalie);
+  /* Na buly stojí u středu VŽDYCKY jeden hráč z každého týmu (centr): kapitán,
+     a když na hřišti není (vystřídaný, vyloučený nebo chytá v bráně), tak
+     nejpřednější hráč. */
+  ['A','B'].forEach(tym=>{
+    const pole=players.filter(p=>p.team===tym&&!p.goalie);
+    const centr=pole.find(p=>p.num===7)||pole.sort((a,b)=>tym==='A'?b.x-a.x:a.x-b.x)[0];
+    if(!centr)return;
+    centr.x=centr.hx=FW/2+(tym==='A'?-40:40);centr.y=centr.hy=CY;
+  });
+  me=players.find(p=>p.team==='A'&&!p.goalie&&p.y===CY&&Math.abs(p.x-FW/2)===40)||players.find(p=>p.team==='A'&&!p.goalie);
   obnovLavicku();
 }
 function shade(hex,amt){
@@ -818,7 +821,9 @@ function navratZPorady(){
   players.concat(lavicka).forEach(p=>kde.set(kdoJe(p),{x:p.x,y:p.y,dx:p.dx,dy:p.dy}));
   const trA=coachA&&{x:coachA.x,y:coachA.y},trB=coachB&&{x:coachB.x,y:coachB.y};
   tretina++;timeLeft=delkaTretiny;dohravka=0;
-  ['A','B'].forEach(t=>kadr[t].hraci.forEach(m=>m.energie=Math.min(100,m.energie+40)));   // o přestávce si odpočinou
+  // o přestávce si všichni odpočinou a třetinu začíná zase základní sestava (i s kapitánem)
+  // kdo má zrovna někoho na trestné, tomu se sestava nemění, jinak by hrál v plném počtu
+  ['A','B'].forEach(t=>{kadr[t].hraci.forEach(m=>m.energie=100);if(!tresty.some(x=>x.tym===t))naHristi[t]=[1,2,3,4,5];});
   const kx=cam.x,ky=cam.y;
   resetPositions(1);ball.vx=0;ball.vy=0;ball.free=20;
   cam.x=kx;cam.y=ky;
