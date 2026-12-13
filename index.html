@@ -4486,8 +4486,10 @@ function pustPisnicku(p,doba){
   hraje={a,zbyva:doba,id:p.id};
   a.addEventListener('ended',()=>{if(hraje&&hraje.a===a)hraje=null;});   // dohrála celá
 }
+let golovkyVyp=false;
+try{golovkyVyp=localStorage.getItem('florbalGolovkyVyp')==='1';}catch(e){}
 function zahrajGolovku(team){
-  if(ticho)return;
+  if(ticho||golovkyVyp)return;
   const p=pisnickaTymu(klicTymu(team));
   if(p)pustPisnicku(p,1e9);       // hraje, dokud se znovu nerozehraje buly
 }
@@ -4528,6 +4530,9 @@ function ukazGolovky(){
   const volby=vybrana=>'<option value=""'+(vybrana?'':' selected')+'>bez písničky</option>'
     +pisnicky.map(p=>'<option value="'+p.id+'"'+(p===vybrana?' selected':'')+'>'+esc(p.nazev)+'</option>').join('');
   oknoGolovky.innerHTML='<div class="obal"><h2>🎵 GÓLOVÁ PÍSNIČKA</h2><p>Po gólu začne písnička týmu, který skóroval, od refrénu a hraje, dokud se nerozehraje buly.</p>'
+    // jen hra spuštěná z počítače: pravé písničky se pouštějí přímo na Suno
+    +(location.protocol==='file:'?'<p><a class="dbtn" style="display:inline-block;text-decoration:none" href="https://suno.com/me" target="_blank" rel="noopener">🎧 Moje pravé písničky na Suno</a></p>'
+      +'<p><label><input type="checkbox" id="pisenVyp"'+(golovkyVyp?' checked':'')+'> Po gólu nic nehrát (hraje mi Suno vedle)</label></p>':'')
     +'<label class="dbtn pridatP">➕ Přidat mp3 z počítače<input type="file" id="pisenSoubor" accept="audio/*" hidden></label>'
     +'<p class="hPozn">Přidat jde jakákoli mp3, která je v počítači. (Ze Suno jde stahovat jen s placeným účtem.)</p>'
     +'<div class="pisnicky">'+(pisnicky.length?pisnicky.map(p=>'<div class="pisen"><b>🎵 '+esc(p.nazev)+'</b><label>refrén od <input type="number" min="0" max="900" value="'+odKdy(p)+'" data-od="'+p.id+'"> s</label>'
@@ -4537,6 +4542,8 @@ function ukazGolovky(){
     +'<button class="big" id="pisenZpet">Zpět do menu</button></div>';
   oknoGolovky.style.display='block';
   document.getElementById('pisenSoubor').onchange=e=>pridejPisnicku(e.target.files[0]);
+  const vyp=document.getElementById('pisenVyp');
+  if(vyp)vyp.onchange=()=>{golovkyVyp=vyp.checked;try{localStorage.setItem('florbalGolovkyVyp',golovkyVyp?'1':'');}catch(e){}if(golovkyVyp)stopGolovku();};
   oknoGolovky.querySelectorAll('[data-hraj]').forEach(b=>b.onclick=()=>pustPisnicku(pisnicky.find(p=>p.id===b.dataset.hraj),GOLOVKA_DOBA));
   oknoGolovky.querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>stopGolovku());
   oknoGolovky.querySelectorAll('[data-smaz]').forEach(b=>b.onclick=()=>smazPisnicku(b.dataset.smaz));
