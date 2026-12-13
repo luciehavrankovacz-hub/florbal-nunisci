@@ -214,3 +214,11 @@ Po 8 sekundách hodí sám. Rukou se gól dát nedá.
 Nové tlačítko v menu: **soupisky všech 8 týmů** (10 hráčů v každém) a **tabulka všech hráčů** od prvního po poslední místo
 podle bodů (góly + asistence). Sčítá se za celou dobu z odehraných zápasů (i trestná střílení, nájezdy po remíze ne).
 Uloženo v `localStorage` pod klíčem `florbalHraci`.
+
+## 🧤 Brankáři zvlášť a zápasy botů
+
+- V okně **Hráči** je nová záložka **Brankáři**: zápasy, zákroky, obdržené góly, úspěšnost, čistá konta a asistence.
+  Tabulka hráčů je už jen pro hráče v poli.
+- Počítají se i **zápasy, které mezi sebou hrají boti** v mistrovství a šampionátu (góly, asistence a zákroky se rozdělí hráčům).
+
+Brankářská čísla jsou v `localStorage` pod klíčem `florbalBrankari`.
