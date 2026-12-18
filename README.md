@@ -236,3 +236,9 @@ dokud se nevystřídají všichni. Rozhodující nájezdy po remíze jsou beze z
   Písničky ze složky `pisnicky/` vedle hry se na web nenahrávají.
 - **Hráč zápasu:** po zápase se vyhlásí nejlepší hráč s pohárem; hvězdy se počítají v tabulce hráčů.
 - Po spuštění z počítače má menu gólové písničky tlačítko na Suno a volbu „po gólu nic nehrát“.
+
+## 🎩 Kličky, 🎞️ sestřih a 🃏 kartičky
+
+- **Kličky** (s míčkem): **Q** otočka, **E** zorro, **R** jesle; **X** nebo tlačítko 🎩 vybere sama. Během kličky míček nikdo nesebere, boti je neumí.
+- **Sestřih:** po zápase se přehrají góly a velké zákroky (nejvýš 6). Enter nebo klik ho přeskočí, v menu jde pustit znovu.
+- **Kartičky:** za zápas balíček (výhra 3, remíza 2, prohra 1), album 80 hráčů, čtyři vzácnosti. Uloženo v `localStorage` (`florbalKarty`).
