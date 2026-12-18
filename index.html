@@ -211,7 +211,8 @@
     #hud{padding:5px;gap:6px;flex-wrap:nowrap}
     #hud .btn{font-size:14px;padding:6px 9px;white-space:nowrap}
     #hud .key{font-size:11px}
-    #menuObal{zoom:.86}
+    #menuObal{zoom:.86;gap:7px}
+    #nahled{width:min(800px,100%)}
   }
   /* ---------- mobil a tablet: ovládání prstem ---------- */
   #dotyk,#otoc{display:none}
@@ -237,17 +238,18 @@
   body.trenink #bSuper,body.trenink #tSuper,body.trenink #bKlicka,body.trenink #tKlicka{display:none}
   #tKlicka{right:142px;bottom:180px;width:54px;height:54px;background:#7c3aed;font-size:24px}
   #oknoKarty{z-index:8}
-  .karty{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0}
-  .karta{width:132px;box-sizing:border-box;padding:6px 6px 8px;border-radius:14px;border:4px solid #9aa4b8;background:linear-gradient(#2a3358,#161c38);color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px}
-  .karta img{width:112px;height:auto}.karta small{font-size:11px;color:#cfe0ff}.karta i{font-size:12px;font-weight:bold;color:#ffd84d;font-style:normal}
+  .sbirka{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0}
+  .kk{width:132px;box-sizing:border-box;padding:6px 6px 8px;border-radius:14px;border:4px solid #9aa4b8;background:linear-gradient(#2a3358,#161c38);color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .kk img{width:112px;height:auto}.kk small{font-size:11px;color:#cfe0ff}.kk i{font-size:12px;font-weight:bold;color:#ffd84d;font-style:normal}
   .kHlava{font-size:11px;text-transform:uppercase;letter-spacing:1px}
-  .karta.v1{border-color:#4aa8ff;background:linear-gradient(#1d4a7a,#12243f)}
-  .karta.v2{border-color:#ffd84d;background:linear-gradient(#8a6a12,#3a2b06);box-shadow:0 0 14px #ffd84d88}
-  .karta.v3{border-color:#fff;background:linear-gradient(135deg,#ff5f6d,#ffc371,#47e891,#4aa8ff,#b46bff);box-shadow:0 0 22px #ffffffaa;text-shadow:0 1px 3px #000}
-  .karta.v3 small{color:#fff}
-  .karta.chybi{opacity:.35;justify-content:center;min-height:130px}.karta.chybi span{font-size:44px}
-  .velke .karta{width:200px;min-height:270px;justify-content:center}.velke .karta img{width:170px}.velke .karta b{font-size:21px}
-  .otocka .karta{display:none}.otocka.ven .karta{display:flex;animation:otoc .45s ease-out}.otocka.ven .rub{display:none}
+  .kk.v1{border-color:#4aa8ff;background:linear-gradient(#1d4a7a,#12243f)}
+  .kk.v2{border-color:#ffd84d;background:linear-gradient(#8a6a12,#3a2b06);box-shadow:0 0 14px #ffd84d88}
+  .kk.v3{border-color:#fff;background:linear-gradient(135deg,#ff5f6d,#ffc371,#47e891,#4aa8ff,#b46bff);box-shadow:0 0 22px #ffffffaa;text-shadow:0 1px 3px #000}
+  .kk.v3 small{color:#fff}
+  .kk.chybi{opacity:.35;justify-content:center;min-height:130px}.kk.chybi span{font-size:44px}
+  .sbirka:not(.velke){max-width:720px;margin-left:auto;margin-right:auto}
+  .velke .kk{width:200px;min-height:270px;justify-content:center}.velke .kk img{width:170px}.velke .kk b{font-size:21px}
+  .otocka .kk{display:none}.otocka.ven .kk{display:flex;animation:otoc .45s ease-out}.otocka.ven .rub{display:none}
   .rub{width:200px;min-height:270px;border-radius:14px;border:4px solid #ffd84d;background:repeating-linear-gradient(45deg,#1c2a6b,#1c2a6b 14px,#243687 14px,#243687 28px);color:#fff;font-size:48px;font-weight:bold;cursor:pointer}
   @keyframes otoc{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   #oknoHvezda{z-index:8}
@@ -261,6 +263,7 @@
   .pisenTymy{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:0 auto 14px}
   .pisenTymy label{display:flex;flex-direction:column;gap:5px;width:205px;background:#141b3d;border:3px solid;border-radius:12px;padding:8px;color:#fff}
   .pisenTymy select{font:13px Verdana;padding:5px;border-radius:6px;max-width:100%}
+  @media (max-height:700px){ #menuObal{zoom:.73} }
   @media (max-height:520px){ #menuObal{zoom:.62} }
   @media (orientation:portrait){
     body.dotyk.hraje #otoc{display:flex;position:fixed;left:0;right:0;top:0;justify-content:center;z-index:4;
@@ -341,10 +344,10 @@
         <button class="dbtn" id="btnSin">🏛️ Síň slávy</button>
         <button class="dbtn" id="btnHraci">👕 Hráči</button>
         <button class="dbtn" id="btnKarty">🃏 Kartičky</button>
-        <button class="dbtn" id="btnSestrih" style="display:none">🎞️ Sestřih zápasu</button>
+        <button class="dbtn" id="btnSestrih" style="display:none">🎞️ Sestřih</button>
         <button class="dbtn" id="btnGolovka">🎵 Gólová písnička</button>
-        <button class="dbtn" id="btnStat" style="display:none">📊 Statistiky zápasu</button>
-        <button class="dbtn" id="btnHlas">🎙️ Vyzkoušet komentátora</button>
+        <button class="dbtn" id="btnStat" style="display:none">📊 Statistiky</button>
+        <button class="dbtn" id="btnHlas">🎙️ Komentátor</button>
       </div>
       <p id="ligaInfo" style="margin:0;font-size:14px;color:#ffd84d"></p>
       <p id="msInfo" style="margin:0;font-size:14px;color:#8fdcff"></p>
@@ -4791,7 +4794,7 @@ function obrazKarty(h){
 }
 function kartaHTML(h,stitek){
   const v=vzacnost(h),Tm=TEAMS[h.tym];
-  return '<div class="karta v'+v+'"><div class="kHlava">'+VZACNOSTI[v].e+' '+VZACNOSTI[v].n+'</div>'
+  return '<div class="kk v'+v+'"><div class="kHlava">'+VZACNOSTI[v].e+' '+VZACNOSTI[v].n+'</div>'
     +'<img src="'+obrazKarty(h)+'" alt=""><b>'+esc(h.jmeno)+'</b><small>č. '+h.num+' • '+Tm.emoji+' '+Tm.label+(h.brankar?' • 🧤':'')+'</small>'
     +'<small>⚽ '+h.g+' &nbsp; 🎯 '+h.a+'</small>'+(stitek?'<i>'+stitek+'</i>':'')+'</div>';
 }
@@ -4799,7 +4802,7 @@ const pocetKaret=()=>Object.keys(karty).length;
 function ukazBalicek(pocet,bonus,dal){
   const l=losujKarty(pocet,bonus);
   balicek={dal,od:Date.now(),zbyva:l.length};
-  oknoKarty.innerHTML='<div class="obal"><h2>🎁 NOVÝ BALÍČEK KARTIČEK</h2><p>Klikni na kartičku a otoč ji!</p><div class="karty velke">'
+  oknoKarty.innerHTML='<div class="obal"><h2>🎁 NOVÝ BALÍČEK KARTIČEK</h2><p>Klikni na kartičku a otoč ji!</p><div class="sbirka velke">'
     +l.map(x=>'<div class="otocka"><button class="rub" aria-label="otočit">🏑<br>?</button>'
       +kartaHTML(x.h,x.nova?'✨ NOVÁ':'už ji máš '+karty[klicKarty(x.h)]+'×')+'</div>').join('')
     +'</div><p>V albu máš <b>'+pocetKaret()+' z '+vsichniHraci().length+'</b> kartiček.</p><button class="big" id="kartyDal">Otočit všechny</button></div>';
@@ -4824,9 +4827,9 @@ function ukazAlbum(){
   const vsichni=vsichniHraci();
   oknoKarty.innerHTML='<div class="obal"><h2>🃏 ALBUM KARTIČEK</h2><p>Máš <b>'+pocetKaret()+' z '+vsichni.length+'</b>. Za každý zápas dostaneš balíček: výhra 3, remíza 2, prohra 1.<br>Silnější bot = větší šance na zlaté a legendární.</p>'
     +Object.keys(TEAMS).map(t=>{const l=vsichni.filter(h=>h.tym===t),mam=l.filter(h=>karty[klicKarty(h)]).length;
-      return '<h3>'+jmenoTymu(t)+' – '+mam+' / '+l.length+(mam===l.length?' 🏆':'')+'</h3><div class="karty">'
+      return '<h3>'+jmenoTymu(t)+' – '+mam+' / '+l.length+(mam===l.length?' 🏆':'')+'</h3><div class="sbirka">'
         +l.map(h=>{const n=karty[klicKarty(h)];return n?kartaHTML(h,n>1?n+'×':'')
-          :'<div class="karta chybi"><div class="kHlava">'+VZACNOSTI[vzacnost(h)].e+'</div><span>❔</span><small>č. '+h.num+'</small></div>';}).join('')+'</div>';}).join('')
+          :'<div class="kk chybi"><div class="kHlava">'+VZACNOSTI[vzacnost(h)].e+'</div><span>❔</span><small>č. '+h.num+'</small></div>';}).join('')+'</div>';}).join('')
     +'<button class="big" id="albumZpet">Zpět do menu</button></div>';
   oknoKarty.style.display='block';oknoKarty.scrollTop=0;
   naKlik('albumZpet',()=>{oknoKarty.style.display='none';});
