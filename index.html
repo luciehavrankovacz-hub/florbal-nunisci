@@ -238,6 +238,18 @@
   body.trenink #bSuper,body.trenink #tSuper,body.trenink #bKlicka,body.trenink #tKlicka{display:none}
   #tKlicka{right:142px;bottom:180px;width:54px;height:54px;background:#7c3aed;font-size:24px}
   #oknoKarty{z-index:8}
+  #oknoLiga{z-index:8}
+  .ligaRadek{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+  #btnLiga{padding:3px 12px;font-size:14px;border-color:#ffd84d;color:#ffd84d}
+  .dlazdice .dbtn{position:relative}
+  .titZnak{position:absolute;top:1px;right:3px;font-style:normal;font-size:11px;color:#ffd84d;text-shadow:0 1px 2px #000}
+  .vitezove{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0}
+  .vitez{width:200px;display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:14px;border:4px solid;background:#141b3d;color:#fff}
+  .vitez span{font-size:20px;font-weight:bold}.vitez b{color:#ffd84d;font-size:14px}.vitez small{color:#cfe0ff;font-size:12px}
+  .vitez.v0{background:linear-gradient(#7a5c0d,#2e2305);box-shadow:0 0 16px #ffd84d77}
+  .odpocet{font-size:20px;color:#fff}.odpocet b{color:#8ef0a0}
+  .titulRadek{font-size:13px;color:#fff;margin-top:4px}
+  #oknoLiga h4{margin:10px 0 2px;color:#8fdcff}
   .sbirka{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0}
   .kk{width:132px;box-sizing:border-box;padding:6px 6px 8px;border-radius:14px;border:4px solid #9aa4b8;background:linear-gradient(#2a3358,#161c38);color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px}
   .kk img{width:112px;height:auto}.kk small{font-size:11px;color:#cfe0ff}.kk i{font-size:12px;font-weight:bold;color:#ffd84d;font-style:normal}
@@ -294,7 +306,7 @@
     <i class="mic" style="left:80%;top:30%;animation-delay:-4s;width:16px;height:16px"></i><i class="mic" style="left:16%;top:22%;animation-delay:-5s;width:18px;height:18px"></i>
     <div id="menuObal">
       <h1>🏑 FLORBAL ŇUŇÍSKŮ 🏑</h1>
-      <p class="podtitul">Hraj florbal za své oblíbené plyšáky – sám proti botům, nebo s kamarádem!</p>
+      <div class="ligaRadek"><p class="podtitul">Hraj florbal za své oblíbené plyšáky – sám proti botům, nebo s kamarádem!</p><button class="dbtn" id="btnLiga">🏅 Liga</button></div>
       <p id="stats"></p>
       <canvas id="nahled" width="1000" height="190"></canvas>
 
@@ -370,6 +382,7 @@
            🎩 <b>Kličky</b> (s míčkem): <b>Q</b> otočka, <b>E</b> zorro (brankář pak často nestíhá), <b>R</b> jesle (soupeř musí být před tebou); <b>X</b> vybere sama.<br>
            ⚡ <b>Superstřela:</b> přihrávkami a zákroky se nabíjí ukazatel pod tvým týmem. Plný = <b>F</b> (kapitánova je nejsilnější).<br>
            🎵 <b>Gólová písnička:</b> po gólu hraje písnička týmu od refrénu, vlastní mp3 si přidáš v menu.<br>
+           🏅 <b>Liga</b> trvá měsíc. Na konci dostanou 3 nejlepší hráči a 3 nejlepší golmani tituly pro své týmy a začíná se od nuly (celá kariéra zůstává).<br>
            👕 <b>Hráči:</b> soupisky všech týmů a tabulka gólů a asistencí za celou dobu, brankáři mají vlastní (zákroky, úspěšnost).<br>
            🏛️ <b>Síň slávy:</b> vitrína se všemi poháry a stříbrnými medailemi, které vyhraješ.<br>
            🌍 <b>Mistrovství světa:</b> dvě skupiny po 4 týmech, pak play-off. Třetiny 30 s (finále 1 minuta), remíza = nájezdy. Kdykoli ho můžeš <b>💾 uložit a ukončit</b> – i uprostřed zápasu.<br>
@@ -400,6 +413,7 @@
 <div class="okno" id="oknoVyber"></div>
 <div class="okno" id="oknoGolovky"></div>
 <div class="okno" id="oknoKarty"></div>
+<div class="okno" id="oknoLiga"></div>
 <div class="okno" id="oknoHvezda"><div class="obal"><h2>⭐ HRÁČ ZÁPASU ⭐</h2><canvas id="hvezdaPlatno" width="600" height="380"></canvas><h3 id="hvezdaJmeno"></h3><p id="hvezdaCisla"></p><button class="big" id="hvezdaDal">Pokračovat</button></div></div>
 <div class="okno" id="oknoTren"></div>
 <div class="okno" id="oknoPodium"><div class="obal"><h2 id="podiumNadpis"></h2><canvas id="podiumPlatno" width="1000" height="500"></canvas><p id="podiumText"></p><button class="big" id="podiumDal">Pokračovat</button></div></div>
@@ -3678,6 +3692,7 @@ function buildSel(id){
     const t=TEAMS[k],b=document.createElement('button');
     b.className='dbtn'+((id==='selA'?keyA:keyB)===k?' on':'');
     b.innerHTML='<span class="em">'+t.emoji+'</span><span>'+t.label+'</span>';b.style.borderColor=t.jersey;
+    const tit=titulyTymu(k).length;if(tit){b.innerHTML+='<i class="titZnak">🏆'+tit+'</i>';b.title='Tituly z ligy: '+tit;}
     b.onclick=()=>{
       if(id==='selA'){keyA=k;if(keyB===k)keyB=Object.keys(TEAMS).find(x=>x!==k);}
       else{keyB=k;if(keyA===k)keyA=Object.keys(TEAMS).find(x=>x!==k);}
@@ -3695,6 +3710,7 @@ document.getElementById('btnHlas').onclick=()=>{
   s.textContent='🔊 Teď by měl mluvit. Neslyšíš nic? Přidej hlasitost počítače.';
 };
 function startCommon(){
+  ligaKontrola();oknoLiga.style.display='none';
   if(ticho)setTimeout(()=>say('🔇 Zvuk je vypnutý – zmáčkni M'),1500);
   document.getElementById('menu').style.display='none';
   document.getElementById('stats').textContent='';
@@ -4345,12 +4361,12 @@ obnovSin();
    se sčítají za celou dobu (viz zapocitejBody u zápisu gólu). */
 const oknoHraci=document.getElementById('oknoHraci');
 let hraciZalozka='tabulka';
-function vsichniHraci(){
-  const l=[];
+function vsichniHraci(liga){
+  const l=[],z=liga&&ligaStav?ligaStav.zaklad.h:{};
   Object.keys(TEAMS).forEach(tym=>{
     const Tm=TEAMS[tym],cisla=soupiska(tym,'A').map(p=>p.num);
     Tm.names.concat(NAHRADNICI[tym]).forEach((jmeno,id)=>{
-      const b=bodyHracu[tym+':'+id]||[0,0];
+      const cele=bodyHracu[tym+':'+id]||[0,0],od=z[tym+':'+id]||[0,0],b=[cele[0]-od[0],cele[1]-od[1]];
       l.push({tym,id,jmeno,num:id<6?cisla[id]:NAHR_CISLA[id-6],g:b[0],a:b[1],b:b[0]+b[1],
         brankar:id===0,kapitan:jmeno===Tm.captain&&id<6,nahradnik:id>=6});
     });
@@ -4365,35 +4381,38 @@ function serad(l,porovnej,klic){
   return l;
 }
 // jen hráči v poli, brankáři mají vlastní tabulku
-const poradiHracu=()=>serad(vsichniHraci().filter(h=>!h.brankar),(x,y)=>y.b-x.b||y.g-x.g,h=>h.b+'/'+h.g);
-function vsichniBrankari(){
-  return vsichniHraci().filter(h=>h.brankar).map(h=>{
-    const s=brankariStat[h.tym+':'+h.id]||{},z=s.z||0,i=s.i||0;
-    return Object.assign(h,{zap:s.m||0,zak:z,ink:i,konta:s.k||0,usp:z+i?100*z/(z+i):-1});
+const poradiHracu=liga=>serad(vsichniHraci(liga).filter(h=>!h.brankar),(x,y)=>y.b-x.b||y.g-x.g,h=>h.b+'/'+h.g);
+function vsichniBrankari(liga){
+  return vsichniHraci(liga).filter(h=>h.brankar).map(h=>{
+    const s=brankariStat[h.tym+':'+h.id]||{},od=liga&&ligaStav&&ligaStav.zaklad.b[h.tym+':'+h.id]||{};
+    const z=(s.z||0)-(od.z||0),i=(s.i||0)-(od.i||0);
+    return Object.assign(h,{zap:(s.m||0)-(od.m||0),zak:z,ink:i,konta:(s.k||0)-(od.k||0),usp:z+i?100*z/(z+i):-1});
   });
 }
 // nejlepší je ten s nejvyšší úspěšností; kdo ještě nechytal, je dole
-const poradiBrankaru=()=>serad(vsichniBrankari(),(x,y)=>y.usp-x.usp||y.zak-x.zak,h=>h.usp.toFixed(3)+'/'+h.zak);
+const poradiBrankaru=liga=>serad(vsichniBrankari(liga),(x,y)=>y.usp-x.usp||y.zak-x.zak,h=>h.usp.toFixed(3)+'/'+h.zak);
 const procenta=u=>u<0?'–':u.toFixed(1).replace('.',',')+' %';
 const znackyHrace=h=>(h.brankar?' 🧤':'')+(h.kapitan?' <b class="kap">C</b>':'');
 const bunkaJmeno=h=>'<td class="vlevo">'+h.num+' '+esc(h.jmeno)+znackyHrace(h)+'</td>'
   +'<td class="vlevo" style="border-left:5px solid '+TEAMS[h.tym].jersey+'">'+jmenoTymu(h.tym)+'</td>';
 const radekStat=(h,ma)=>'<tr class="'+(h.tym===keyA?'muj ':'')+(ma&&h.misto<4?'medaile'+h.misto:'')+'"><td>'+(ma&&h.misto<4?['🥇','🥈','🥉'][h.misto-1]:h.misto+'.')+'</td>'+bunkaJmeno(h);
 const hlavicka=sloupce=>'<tr><th>místo</th><th class="vlevo">hráč</th><th class="vlevo">tým</th>'+sloupce.map(s=>'<th>'+s+'</th>').join('')+'</tr>';
+let hraciKariera=false;                                   // false = jen běžící liga
+const hvezdLigy=h=>{const k=h.tym+':'+h.id;return (hvezdyHracu[k]||0)-(!hraciKariera&&ligaStav&&ligaStav.zaklad.s[k]||0);};
 function tabulkaHracu(){
-  const l=poradiHracu(),nic=l.every(h=>!h.b);
+  const l=poradiHracu(!hraciKariera),nic=l.every(h=>!h.b);
   return (nic?'<p class="hPozn">Zatím nikdo nedal gól. Odehraj zápas a tabulka se začne plnit! 🏑</p>':'')
     +'<table class="hTab">'+hlavicka(['góly','asistence','body','⭐ hráč zápasu'])
-    +l.map(h=>radekStat(h,h.b>0)+'<td>'+h.g+'</td><td>'+h.a+'</td><td><b>'+h.b+'</b></td><td>'+(hvezdyHracu[h.tym+':'+h.id]||0)+'</td></tr>').join('')+'</table>';
+    +l.map(h=>radekStat(h,h.b>0)+'<td>'+h.g+'</td><td>'+h.a+'</td><td><b>'+h.b+'</b></td><td>'+hvezdLigy(h)+'</td></tr>').join('')+'</table>';
 }
 function tabulkaBrankaru(){
-  const l=poradiBrankaru(),nic=l.every(h=>h.usp<0);
+  const l=poradiBrankaru(!hraciKariera),nic=l.every(h=>h.usp<0);
   return (nic?'<p class="hPozn">Brankáři ještě nechytali. Odehraj zápas! 🧤</p>':'')
     +'<table class="hTab">'+hlavicka(['zápasy','zákroky','dostal gólů','úspěšnost','čistá konta','asistence','⭐'])
-    +l.map(h=>radekStat(h,h.usp>=0)+'<td>'+h.zap+'</td><td>'+h.zak+'</td><td>'+h.ink+'</td><td><b>'+procenta(h.usp)+'</b></td><td>'+h.konta+'</td><td>'+h.a+'</td><td>'+(hvezdyHracu[h.tym+':'+h.id]||0)+'</td></tr>').join('')+'</table>';
+    +l.map(h=>radekStat(h,h.usp>=0)+'<td>'+h.zap+'</td><td>'+h.zak+'</td><td>'+h.ink+'</td><td><b>'+procenta(h.usp)+'</b></td><td>'+h.konta+'</td><td>'+h.a+'</td><td>'+hvezdLigy(h)+'</td></tr>').join('')+'</table>';
 }
 function soupiskyHracu(){
-  const l=vsichniHraci(),br=vsichniBrankari();
+  const l=vsichniHraci(!hraciKariera),br=vsichniBrankari(!hraciKariera);
   return '<div class="vitrina">'+Object.keys(TEAMS).map(tym=>{
     const moji=l.filter(h=>h.tym===tym),g=moji.reduce((s,h)=>s+h.g,0),b=br.find(h=>h.tym===tym);
     return '<div class="hKarta" style="border-color:'+TEAMS[tym].jersey+'"><h3>'+jmenoTymu(tym)+'</h3><small>celkem gólů: '+g+'</small>'
@@ -4408,12 +4427,14 @@ const HRACI_ZALOZKY={tabulka:['🏆 Tabulka hráčů',tabulkaHracu],brankari:['�
 function ukazHrace(){
   oknoHraci.innerHTML='<div class="obal"><h2>👕 HRÁČI</h2><div class="hZalozky">'
     +Object.keys(HRACI_ZALOZKY).map(z=>'<button class="dbtn'+(hraciZalozka===z?' on':'')+'" data-z="'+z+'">'+HRACI_ZALOZKY[z][0]+'</button>').join('')
+    +'<button class="dbtn" id="hraciObdobi">'+(hraciKariera?'♾️ Celá kariéra (klik = liga)':'📅 Tato liga (klik = celá kariéra)')+'</button>'
     +'<button class="dbtn" id="hraciZpet">Zpět do menu</button></div>'
     +HRACI_ZALOZKY[hraciZalozka][1]()
     +'<p class="hPozn">Počítají se tvoje zápasy i zápasy botů v mistrovství a šampionátu. 🧤 brankář • <b class="kap">C</b> kapitán • šedě náhradníci'
     +(hraciZalozka==='brankari'?' • úspěšnost = kolik střel brankář chytil • čisté konto = zápas bez gólu':'')+'</p></div>';
   oknoHraci.style.display='block';
   oknoHraci.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{hraciZalozka=b.dataset.z;ukazHrace();oknoHraci.scrollTop=0;});
+  naKlik('hraciObdobi',()=>{hraciKariera=!hraciKariera;ukazHrace();});
   naKlik('hraciZpet',()=>oknoHraci.style.display='none');
 }
 document.getElementById('btnHraci').onclick=()=>{ukazHrace();oknoHraci.scrollTop=0;};
@@ -5425,6 +5446,105 @@ addEventListener('touchstart',zapniDotyk,{once:true,passive:true});
   }));
 })();
 makeTeams();resetPositions(1);loop();
+
+/* ---------- měsíční liga ----------
+   Liga trvá měsíc. Pak se vyhlásí tři nejlepší hráči a tři nejlepší golmani,
+   jejich týmy dostanou tituly a začne se od nuly. Celkové statistiky se
+   nemažou: liga = rozdíl proti stavu, jaký byl na začátku ligy. */
+var ligaStav=null,ligaOznamit=false;
+const oknoLiga=document.getElementById('oknoLiga');
+const kopie=o=>JSON.parse(JSON.stringify(o));
+const ulozLigu=()=>{try{localStorage.setItem('florbalLiga',JSON.stringify(ligaStav));}catch(e){}};
+function plusMesic(t){
+  const d=new Date(t),den=d.getDate();
+  d.setDate(1);d.setMonth(d.getMonth()+1);
+  d.setDate(Math.min(den,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
+  return d.getTime();
+}
+function nejlepsiLigy(){
+  const hraci=poradiHracu(true).filter(h=>h.b>0).slice(0,3);
+  const chytali=poradiBrankaru(true).filter(h=>h.zap>0||h.zak>0);
+  const dost=chytali.filter(h=>h.zap>=3);               // z jednoho zápasu se Zlatá rukavice nedává
+  const brankari=dost.concat(chytali.filter(h=>h.zap<3)).slice(0,3);
+  const vyber=h=>({tym:h.tym,id:h.id,jmeno:h.jmeno,num:h.num,g:h.g,a:h.a,b:h.b,zak:h.zak,zap:h.zap,usp:h.usp});
+  return {hraci:hraci.map(vyber),brankari:brankari.map(vyber)};
+}
+function ukoncitLigu(ted){
+  const v=nejlepsiLigy();
+  if(v.hraci.length||v.brankari.length){
+    ligaStav.historie.push({cislo:ligaStav.cislo,od:ligaStav.od,do:ted,hraci:v.hraci,brankari:v.brankari});
+    ligaStav.cislo++;ligaOznamit=true;
+  }
+  ligaStav.zaklad={h:kopie(bodyHracu),b:kopie(brankariStat),s:kopie(hvezdyHracu)};
+  ligaStav.od=ted;ligaStav.konec=plusMesic(ted);
+  ulozLigu();buildSel('selA');buildSel('selB');obnovLigaTlacitko();
+}
+function ligaKontrola(){
+  if(ligaStav&&Date.now()>=ligaStav.konec)ukoncitLigu(Date.now());
+}
+function zbyvaDoKonce(){
+  const min=Math.max(0,Math.ceil((ligaStav.konec-Date.now())/60000));
+  const d=Math.floor(min/1440),h=Math.floor(min%1440/60),m=min%60;
+  return (d?sklonuj(d,'den','dny','dní')+' ':'')+(d||h?h+' h ':'')+m+' min';
+}
+const datum=t=>{const d=new Date(t);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear();};
+const TITUL_H=['👑 Král ligy','🥈 2. nejlepší hráč','🥉 3. nejlepší hráč'];
+const TITUL_B=['🧤 Zlatá rukavice','🥈 2. nejlepší golman','🥉 3. nejlepší golman'];
+function titulyTymu(tym){
+  if(!ligaStav)return [];
+  const l=[];
+  ligaStav.historie.forEach(s=>{
+    s.hraci.forEach((h,i)=>{if(h.tym===tym)l.push({liga:s.cislo,titul:TITUL_H[i],jmeno:h.jmeno,misto:i});});
+    s.brankari.forEach((h,i)=>{if(h.tym===tym)l.push({liga:s.cislo,titul:TITUL_B[i],jmeno:h.jmeno,misto:i});});
+  });
+  return l;
+}
+function obnovLigaTlacitko(){
+  const b=document.getElementById('btnLiga');
+  if(b&&ligaStav)b.textContent='🏅 Liga č. '+ligaStav.cislo+' končí za '+zbyvaDoKonce();
+}
+const radekViteze=(h,i,golman)=>'<div class="vitez v'+i+'" style="border-color:'+TEAMS[h.tym].jersey+'"><b>'+(golman?TITUL_B:TITUL_H)[i]+'</b>'
+  +'<span>'+h.num+' '+esc(h.jmeno)+'</span><small>'+jmenoTymu(h.tym)+'</small><small>'
+  +(golman?h.zak+' zákroků • '+procenta(h.usp):h.g+' g + '+h.a+' a = '+h.b+' b')+'</small></div>';
+const stupneLigy=v=>'<h4>Hráči</h4><div class="vitezove">'+(v.hraci.length?v.hraci.map((h,i)=>radekViteze(h,i,false)).join(''):'<p>Zatím nikdo nebodoval.</p>')+'</div>'
+  +'<h4>Golmani</h4><div class="vitezove">'+(v.brankari.length?v.brankari.map((h,i)=>radekViteze(h,i,true)).join(''):'<p>Zatím nikdo nechytal.</p>')+'</div>';
+function ukazLigu(vyhlaseni){
+  const posledni=ligaStav.historie[ligaStav.historie.length-1];
+  const slavnost=vyhlaseni&&posledni;
+  const tymy=Object.keys(TEAMS).map(k=>({k,l:titulyTymu(k)}))
+    .sort((a,b)=>[0,1,2].map(m=>b.l.filter(t=>t.misto===m).length-a.l.filter(t=>t.misto===m).length).find(x=>x)||0);
+  oknoLiga.innerHTML='<div class="obal">'
+    +(slavnost?'<h2>🎉 LIGA č. '+posledni.cislo+' SKONČILA!</h2>'+stupneLigy(posledni)
+      +'<p>Týmy vítězů dostaly tituly. Teď začíná <b>liga č. '+ligaStav.cislo+'</b> od nuly!</p>'
+      :'<h2>🏅 LIGA č. '+ligaStav.cislo+'</h2>')
+    +'<p class="odpocet">⏳ Do konce ligy č. '+ligaStav.cislo+' zbývá <b>'+zbyvaDoKonce()+'</b><br><small>končí '+datum(ligaStav.konec)+'</small></p>'
+    +(slavnost?'':'<h3>Průběžné pořadí</h3>'+stupneLigy(nejlepsiLigy()))
+    +'<h3>Tituly týmů</h3><div class="vitrina">'+tymy.map(t=>'<div class="hKarta" style="border-color:'+TEAMS[t.k].jersey+'"><h3>'+jmenoTymu(t.k)+'</h3><small>titulů: <b>'+t.l.length+'</b></small>'
+      +t.l.map(x=>'<div class="titulRadek">'+x.titul+' – '+esc(x.jmeno)+' <small>(liga '+x.liga+')</small></div>').join('')+'</div>').join('')+'</div>'
+    +(ligaStav.historie.length>(slavnost?1:0)?'<h3>Minulé ligy</h3>'+ligaStav.historie.slice(0,slavnost?-1:undefined).reverse()
+      .map(s=>'<details class="navod"><summary>Liga č. '+s.cislo+' (skončila '+datum(s.do)+')</summary>'+stupneLigy(s)+'</details>').join(''):'')
+    +'<button class="big" id="ligaZpet">'+(slavnost?'Jdeme na novou ligu':'Zpět do menu')+'</button></div>';
+  oknoLiga.style.display='block';oknoLiga.scrollTop=0;
+  naKlik('ligaZpet',()=>{oknoLiga.style.display='none';});
+  if(slavnost){ligaOznamit=false;SFX.fanfara();}
+}
+(()=>{
+  try{ligaStav=JSON.parse(localStorage.getItem('florbalLiga')||'null');}catch(e){}
+  if(!ligaStav||!ligaStav.zaklad){
+    // první spuštění: co se nahrálo dosud, je liga č. 1 a ta končí hned
+    ligaStav={cislo:1,od:0,konec:0,zaklad:{h:{},b:{},s:{}},historie:[]};
+    ukoncitLigu(Date.now());
+  }else ligaKontrola();
+  buildSel('selA');buildSel('selB');obnovLigaTlacitko();
+  document.getElementById('btnLiga').onclick=()=>ukazLigu(false);
+  if(ligaOznamit)ukazLigu(true);
+  setInterval(()=>{
+    // vyhodnocuje se jen v menu, nikdy uprostřed zápasu
+    if(menuEl.style.display==='none'||zaznam||oslava)return;
+    ligaKontrola();obnovLigaTlacitko();
+    if(ligaOznamit&&![...document.querySelectorAll('.okno')].some(o=>o.style.display==='block'))ukazLigu(true);
+  },5000);
+})();
 </script>
 </body>
 </html>

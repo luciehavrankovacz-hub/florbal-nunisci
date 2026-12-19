@@ -242,3 +242,8 @@ dokud se nevystřídají všichni. Rozhodující nájezdy po remíze jsou beze z
 - **Kličky** (s míčkem): **Q** otočka, **E** zorro, **R** jesle; **X** nebo tlačítko 🎩 vybere sama. Během kličky míček nikdo nesebere, boti je neumí.
 - **Sestřih:** po zápase se přehrají góly a velké zákroky (nejvýš 6). Enter nebo klik ho přeskočí, v menu jde pustit znovu.
 - **Kartičky:** za zápas balíček (výhra 3, remíza 2, prohra 1), album 80 hráčů, čtyři vzácnosti. Uloženo v `localStorage` (`florbalKarty`).
+
+## 🏅 Měsíční liga
+
+- Liga trvá měsíc, odpočet je nahoře v menu. Na konci se vyhlásí 3 nejlepší hráči a 3 nejlepší golmani, jejich týmy dostanou tituly a začne se od nuly.
+- Při prvním spuštění téhle verze se dosavadní statistiky vyhodnotí jako liga č. 1. Nic se nemaže: v okně Hráči jde přepnout na celou kariéru. Uloženo v `localStorage` (`florbalLiga`).
